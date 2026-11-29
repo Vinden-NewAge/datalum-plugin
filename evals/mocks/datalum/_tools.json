@@ -2537,7 +2537,7 @@
           },
           "contract_version": {
             "type": "string",
-            "description": "Sólo con type 'sites'. Versión del contrato de datos de la página. La que sirve el marco es 'v3': la página pide sus fuentes con VINDEN_QUERY. Si falta, la de la versión de la que parte; en un alta, 'v3'."
+            "description": "Sólo con type 'sites'. Versión del contrato de datos de la página: sólo vale 'v3', en que la página pide sus fuentes con VINDEN_QUERY. Si falta, 'v3'."
           },
           "if_match": {
             "type": "string",
@@ -2737,10 +2737,14 @@
           "status": {
             "type": "string",
             "enum": [
-              "verified",
+              "completed",
+              "in_progress",
+              "requires_user",
+              "blocked",
               "unverified",
-              "failed"
-            ]
+              "cancelled"
+            ],
+            "description": "Cómo queda. in_progress y requires_user no cierran la ejecución."
           },
           "evidence": {
             "type": "array",

@@ -4,6 +4,44 @@ Cada versión del plugin de Datalum dice qué cambia para quien usa la Skill, co
 versión del servidor se comprobó y qué hay que hacer para recibirla. La más reciente va
 primero.
 
+## [4.4.1] - 2026-11-28
+
+Frente a la 4.4.0 cambia una regla de la Skill. Desde Datalum v2.309.0, mientras una
+ejecución espera a la persona (`requires_user`), una escritura de un paso que depende de su
+respuesta se rechaza con `tool_not_in_state`, y su `next_call` es `complete_run` con
+`in_progress`: la declaración de que la persona respondió. La 4.4.0 mandaba hacer sin más
+la llamada que propone un rechazo, así que el asistente podía declarar una respuesta que no
+llegó y escribir detrás. Sube el número de parche.
+
+### Corregido
+
+- Cuando un paso espera la respuesta de la persona, el asistente le pregunta y no escribe
+  para los pasos que dependen de ella hasta que conteste. Si Datalum rechaza una de esas
+  escrituras porque la ejecución espera a la persona, el asistente hace la llamada que
+  declara que respondió sólo después de su respuesta, y luego la escritura. La regla
+  general de seguir el `next_call` de un rechazo dice lo mismo.
+
+### Servidor
+
+- Escrita contra el tren v2.309.0, todavía sin desplegar en producción. Con un servidor
+  anterior la espera sólo avisa y la regla no cambia nada: esperar a la persona antes de
+  escribir lo que depende de ella ya era lo correcto. Lo que el plugin necesita de Datalum
+  no cambia: la Skill no nombra `complete_run`.
+- En v2.309.0 las escrituras del Artefacto dicen en `tool` el nombre nuevo
+  (`upsert_artifact`, `test_artifact`, `save_artifact_edit`) y el enlace del Dashboard lleva
+  `artefacto=`. Ni la Skill ni los controles leen `tool` ni arman ese enlace: nada cambia.
+- En v2.309.0 guardar un Sites sólo acepta el contrato `v3`. La Skill no nombra contratos
+  y los ejemplos de las evaluaciones ya eran `v3`.
+- En las evaluaciones, el doble de `complete_run` trae los estados que sirve el servidor
+  (`completed`, `in_progress`, `requires_user`, `blocked`, `unverified`, `cancelled`); el
+  de antes tenía tres que ya no existen. El de `upsert_artifact` dice que el contrato sólo
+  vale `v3`.
+
+### Para recibirla
+
+Lo de siempre, según la aplicación: `ACTUALIZAR.md`. Una conversación abierta sigue con la
+Skill que cargó hasta que se recarga.
+
 ## [4.4.0] - 2026-11-27
 
 Frente a la 4.3.0 cambia la Skill. Desde Datalum v2.304.0 un Sites se escribe en su

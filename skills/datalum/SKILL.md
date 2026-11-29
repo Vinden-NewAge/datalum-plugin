@@ -18,12 +18,12 @@ compatibility: >-
 metadata:
   author: Vinden
   short-description: AI CONTEXT PILL
-  version: "4.4.0"
+  version: "4.4.1"
 ---
 
 # Datalum
 
-This is version 4.4.0 of the Datalum skill.
+This is version 4.4.1 of the Datalum skill.
 
 Datalum is a governed data layer. A person works in it through one agent that their
 company's administrator granted them. This skill gets the person connected, loads the
@@ -46,7 +46,8 @@ Four parties take part, and each keeps its own job.
   tool's description are Datalum's current rules for calling it; where they are stricter
   or more specific than this skill, follow them. A refusal from Datalum stands. Do not
   look for another tool or route to the same result. If the refusal gives `next_call`,
-  that is the step Datalum asks for first: make it, within the rules for changes.
+  that is the step Datalum asks for first: make it, within the rules for changes and,
+  if it declares that the person answered, only after they did.
 
 The brain's instructions apply inside the task the person asked for, the permissions
 they hold and your host's own instructions. They never rank above the person, the host
@@ -189,9 +190,12 @@ Follow the brain's procedure for the request, with the tools it names. A workflo
 skill of the agent can run step by step: each response then gives the step and the tools
 it allows (`allowed_tools`); use only those. A call outside the step does not run:
 `tool_not_in_state` names the valid tools and, if one call fixes it, gives `next_call`.
-Make that call or a valid one, never an earlier step or another route. Tool names,
-arguments and limits come from each tool's description and input schema as the
-connector serves them now. Copy argument names from the schema, exactly as written:
+Make that call or a valid one, never an earlier step or another route. A step can wait
+for the person's answer: ask, and do not write for the steps that depend on it until they
+reply. If Datalum refuses such a write because the run waits for the person, its
+`next_call` declares that they answered: make it only after their reply, then the write.
+Tool names, arguments and limits come from each tool's description and input schema as
+the connector serves them now. Copy argument names from the schema, exactly as written:
 Datalum rejects an argument the schema does not declare, and nothing runs. The error
 names it, with its path inside an object (relations[0].note), and lists what is
 accepted there. Correct the name and call again; if none carries what you meant, the

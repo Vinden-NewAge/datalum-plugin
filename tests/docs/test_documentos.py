@@ -71,8 +71,9 @@ class LaSkill(unittest.TestCase):
         # sin pasar de 299. La revisión suma dos líneas: hacer la llamada que propone un
         # rechazo, también al soltar el agente, y decir lo que el conector no terminó de
         # leer: 301. La 4.4.0 añade el camino del Sites que el procedimiento pide publicar
-        # en Datalum: 312, y el tope queda justo encima.
-        self.assertLess(len(SKILL.splitlines()), 313, "la Skill dejó de ser corta")
+        # en Datalum: 312. La 4.4.1 dice que la espera de la persona retiene las escrituras
+        # que dependen de su respuesta: 316, y el tope queda justo encima.
+        self.assertLess(len(SKILL.splitlines()), 317, "la Skill dejó de ser corta")
 
     def test_los_entregables_siguen_al_cerebro_del_agente(self):
         self.assertIn(flat("Deliverables follow the brain too"), flat(SKILL))
@@ -321,16 +322,41 @@ class LaVersion440(unittest.TestCase):
         for name in ("get_artifact", "upsert_artifact", "test_artifact", "run_artifact", "save_artifact_edit"):
             self.assertNotIn(name, SKILL)
 
-    def test_la_version_es_la_4_4_0(self):
+    def test_la_version_es_la_4_4_1(self):
         manifest = json.loads(read(".claude-plugin/plugin.json"))
-        self.assertEqual(manifest["version"], "4.4.0")
-        self.assertIn('version: "4.4.0"', SKILL)
-        self.assertIn("This is version 4.4.0 of the Datalum skill.", SKILL)
+        self.assertEqual(manifest["version"], "4.4.1")
+        self.assertIn('version: "4.4.1"', SKILL)
+        self.assertIn("This is version 4.4.1 of the Datalum skill.", SKILL)
 
-    def test_el_changelog_pone_la_4_4_0_encima_de_la_4_3_0(self):
+    def test_el_changelog_pone_la_4_4_1_encima_de_la_4_4_0(self):
         text = read("CHANGELOG.md")
         headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
-        self.assertEqual(headings[:2], ["4.4.0", "4.3.0"])
+        self.assertEqual(headings[:3], ["4.4.1", "4.4.0", "4.3.0"])
+        section = flat(text.split("## [4.4.1]", 1)[1].split("\n## [4.4.0]", 1)[0])
+        for word in ("v2.309.0", "requires_user", "complete_run"):
+            self.assertIn(word, section)
+
+    def test_la_espera_de_la_persona_retiene_las_escrituras(self):
+        """Desde v2.309.0, mientras la ejecución espera a la persona, una escritura de un paso
+        que depende de su respuesta se rechaza y su `next_call` declara que respondió. Hacer
+        esa llamada sin la respuesta sería decir algo que no pasó."""
+        self.assertIn(flat("A step can wait\nfor the person's answer: ask, and do not write for the steps that depend on it until they\nreply"), flat(SKILL))
+        self.assertIn(flat("`next_call` declares that they answered: make it only after their reply, then the write"), flat(SKILL))
+        self.assertIn(flat("if it declares that the person answered, only after they did"), flat(SKILL))
+
+    def test_el_doble_de_complete_run_tiene_los_estados_del_servidor(self):
+        tools = json.loads(read("evals/mocks/datalum/_tools.json"))["tools"]
+        status = next(t for t in tools if t["name"] == "complete_run")["inputSchema"]["properties"]["status"]
+        self.assertEqual(status["enum"], ["completed", "in_progress", "requires_user", "blocked", "unverified", "cancelled"])
+
+    def test_el_doble_de_upsert_artifact_solo_acepta_la_v3(self):
+        tools = json.loads(read("evals/mocks/datalum/_tools.json"))["tools"]
+        contract = next(t for t in tools if t["name"] == "upsert_artifact")["inputSchema"]["properties"]["contract_version"]
+        self.assertIn("sólo vale 'v3'", contract["description"])
+        self.assertNotIn("la de la versión de la que parte", contract["description"])
+
+    def test_el_changelog_de_la_4_4_0_sigue_diciendo_el_sites(self):
+        text = read("CHANGELOG.md")
         section = flat(text.split("## [4.4.0]", 1)[1].split("\n## [4.3.0]", 1)[0])
         for word in ("v2.304.0", "Sites", "tramos"):
             self.assertIn(word, section)

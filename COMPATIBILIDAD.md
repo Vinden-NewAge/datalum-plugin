@@ -4,6 +4,23 @@ Qué versión del plugin se comprobó contra qué, y cómo. «Comprobado» quier
 algo se ejecutó y dio ese resultado. Lo que sólo consta en la documentación de un
 producto se marca «Sin comprobar».
 
+## Versión 4.4.1
+
+Preparada el 28 de noviembre de 2026 contra el tren v2.309.0 de Datalum, que todavía no
+sirve producción. Sólo cambia una regla de la Skill: la espera de la persona. Los controles
+del cliente, `compat/requisitos.json` y el cotejo de cada despliegue son los de la 4.4.0.
+
+| Qué cambia en v2.309.0 | Cómo | ¿Pide cambiar el plugin? |
+|---|---|---|
+| La espera retiene las escrituras | Con la ejecución en `requires_user`, una escritura de un paso que depende de la persona se rechaza con `tool_not_in_state`; su `next_call` es `complete_run` con `in_progress` y `memory.decision: none`, la declaración de que la persona respondió. Después la escritura corre | Sí, la Skill: la 4.4.0 mandaba hacer la llamada de un rechazo sin más. Ahora la hace sólo tras la respuesta de la persona |
+| El nombre en `tool` y el enlace | Las escrituras del Artefacto dicen en `tool` `upsert_artifact`, `test_artifact` o `save_artifact_edit`, también si se llamaron por un nombre de antes, y el enlace del Dashboard lleva `artefacto=` | No: nadie en el plugin lee `tool` ni arma el enlace |
+| El Sites sólo guarda `v3` | Guardar un Sites con otro contrato se rechaza | No: la Skill no nombra contratos; el doble de `upsert_artifact` se pone al día |
+
+Sin comprobar contra el servidor: v2.309.0 no está desplegada y no hay contrato suyo en
+`compat/contratos/`. Cuando el cotejo de cada hora la lea, la Skill no nombra ninguna
+herramienta nueva, así que no debería salir `incompatible`. Las evaluaciones con modelo no
+se corrieron para esta versión.
+
 ## Versión 4.4.0
 
 Preparada el 27 de noviembre de 2026 con Datalum v2.304.0 (commit `dee23b3fe544`), que
