@@ -1249,6 +1249,7 @@ class LaVersion316(unittest.TestCase):
         self.assertEqual(contract.sha256_text(text), self.INSTRUCCIONES)
         self.assertIn(self.INSTRUCCIONES, self.load("compat/requisitos.json")["instrucciones_revisadas"])
         self.assertIn("Retirar es retire_objects, con su prueba y la orden de la persona.", text)
+        self.assertIn("Recuperar es propose_* o upsert_* sobre el nombre retirado", text)
         for version, commit in self.VERSIONES:
             self.assertEqual(self.stored(commit)["instrucciones_sha256"], self.INSTRUCCIONES, version)
         self.assertEqual(self.stored("dee23b3fe544")["instrucciones_sha256"][:12], "20fb1c516393")

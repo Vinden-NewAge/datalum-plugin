@@ -21,16 +21,18 @@ la lista suma cuatro herramientas que la Skill no nombra. Sube el número de par
 ### Servidor
 
 - Comprobada con Datalum v2.315.0, commit `5808682eb4e7`, que producción sirve el 3 de
-  diciembre según su `/health`, y con v2.316.0, commit `6d35b6314f93`. La lista pasa de 98
-  a 102 herramientas: entran `propose_materialized_view`,
+  diciembre según su `/health`, y con el contrato de v2.316.0, commit `6d35b6314f93`,
+  armado de su código antes de que llegue a producción. La lista pasa de 98 a 102
+  herramientas: entran `propose_materialized_view`,
   `propose_materialized_view_backfill`, `request_materialized_view_activation` y
   `retire_objects`. No sale ninguna.
 - Las instrucciones del servidor cambian en el párrafo de los estados: retirar es
   `retire_objects`, con su prueba y la orden de la persona, y ya no dicen que retirar lo
-  activo lo hace una persona en el panel. v2.315.0 y v2.316.0 mandan el mismo texto. Se
-  leyó contra la Skill, que no dice cómo se retira nada y manda la orden de la persona
-  donde el esquema la declara: no lo contradice. La huella `415327bb5ee3` queda leída en
-  `compat/requisitos.json`.
+  activo lo hace una persona en el panel. La frase de recuperar ya no enumera qué se
+  recupera con `propose_*` y qué con `upsert_*`. v2.315.0 y v2.316.0 mandan el mismo
+  texto. Se leyó contra la Skill, que no dice cómo se retira nada, no depende de esa
+  enumeración y manda la orden de la persona donde el esquema la declara: no lo
+  contradice. La huella `415327bb5ee3` queda leída en `compat/requisitos.json`.
 - No cambian, ni de argumentos ni de definición, las ocho herramientas que la Skill nombra
   ni las otras que los controles del cliente tratan aparte (`brain_write`,
   `delete_my_memories` y `workspace_purge`). Cambia la definición de diez que el plugin no
