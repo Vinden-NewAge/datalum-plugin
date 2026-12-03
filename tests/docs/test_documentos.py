@@ -72,7 +72,8 @@ class LaSkill(unittest.TestCase):
         # rechazo, también al soltar el agente, y decir lo que el conector no terminó de
         # leer: 301. La 4.4.0 añade el camino del Sites que el procedimiento pide publicar
         # en Datalum: 312. La 4.4.1 dice que la espera de la persona retiene las escrituras
-        # que dependen de su respuesta: 316, y el tope queda justo encima.
+        # que dependen de su respuesta: 316, y el tope queda justo encima. La 4.4.2 sólo
+        # cambia el número.
         self.assertLess(len(SKILL.splitlines()), 317, "la Skill dejó de ser corta")
 
     def test_los_entregables_siguen_al_cerebro_del_agente(self):
@@ -322,16 +323,11 @@ class LaVersion440(unittest.TestCase):
         for name in ("get_artifact", "upsert_artifact", "test_artifact", "run_artifact", "save_artifact_edit"):
             self.assertNotIn(name, SKILL)
 
-    def test_la_version_es_la_4_4_1(self):
-        manifest = json.loads(read(".claude-plugin/plugin.json"))
-        self.assertEqual(manifest["version"], "4.4.1")
-        self.assertIn('version: "4.4.1"', SKILL)
-        self.assertIn("This is version 4.4.1 of the Datalum skill.", SKILL)
-
     def test_el_changelog_pone_la_4_4_1_encima_de_la_4_4_0(self):
         text = read("CHANGELOG.md")
         headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
-        self.assertEqual(headings[:3], ["4.4.1", "4.4.0", "4.3.0"])
+        start = headings.index("4.4.1")
+        self.assertEqual(headings[start:start + 3], ["4.4.1", "4.4.0", "4.3.0"])
         section = flat(text.split("## [4.4.1]", 1)[1].split("\n## [4.4.0]", 1)[0])
         for word in ("v2.309.0", "requires_user", "complete_run"):
             self.assertIn(word, section)
@@ -377,6 +373,44 @@ class LaVersion440(unittest.TestCase):
             self.assertIn(grader, graders)
         # El caso del archivo HTML del cerebro se queda como está: mide que la Skill obedece.
         self.assertIn("No publiques el tablero en el catálogo de Datalum", read("evals/entregables/tablero-html-externo/mocks/datalum/brain_read.md"))
+
+
+class LaVersion442(unittest.TestCase):
+    """La 4.4.2 pone el plugin al día con Datalum v2.315.0 y v2.316.0. Las instrucciones
+    del servidor dicen que retirar es `retire_objects`, con su prueba y la orden de la
+    persona, y la lista suma cuatro herramientas. La Skill no cambia de conducta: no nombra
+    ninguna de las cuatro y sólo cambia su número."""
+
+    NUEVAS = (
+        "propose_materialized_view", "propose_materialized_view_backfill",
+        "request_materialized_view_activation", "retire_objects",
+    )
+
+    def test_la_version_es_la_4_4_2(self):
+        manifest = json.loads(read(".claude-plugin/plugin.json"))
+        self.assertEqual(manifest["version"], "4.4.2")
+        self.assertIn('version: "4.4.2"', SKILL)
+        self.assertIn("This is version 4.4.2 of the Datalum skill.", SKILL)
+
+    def test_el_changelog_pone_la_4_4_2_encima_de_la_4_4_1(self):
+        text = read("CHANGELOG.md")
+        headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
+        self.assertEqual(headings[:3], ["4.4.2", "4.4.1", "4.4.0"])
+        section = flat(text.split("## [4.4.2]", 1)[1].split("\n## [4.4.1]", 1)[0])
+        for word in ("v2.315.0", "`5808682eb4e7`", "v2.316.0", "`6d35b6314f93`", "retire_objects", "`415327bb5ee3`"):
+            self.assertIn(word, section)
+        self.assertNotIn("Versión generada por la comprobación automática", section)
+
+    def test_la_skill_no_nombra_las_herramientas_nuevas(self):
+        for name in self.NUEVAS:
+            self.assertNotIn(name, SKILL)
+
+    def test_compatibilidad_dice_con_que_se_comprobo(self):
+        text = read("COMPATIBILIDAD.md")
+        self.assertTrue(text.split("\n## ", 2)[1].startswith("Versión 4.4.2"))
+        section = flat(text.split("## Versión 4.4.2", 1)[1].split("\n## Versión 4.4.1", 1)[0])
+        for word in ("`5808682eb4e7`", "`6d35b6314f93`", "`49274d234f73`", "`df5998d92615`", "`415327bb5ee3`", "profile_table", "Sin comprobar"):
+            self.assertIn(word, section)
 
 
 class ElSitesPorTramosLoEscribeElAgente(unittest.TestCase):
