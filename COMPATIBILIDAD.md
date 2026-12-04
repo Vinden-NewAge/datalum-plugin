@@ -4,6 +4,82 @@ Qué versión del plugin se comprobó contra qué, y cómo. «Comprobado» quier
 algo se ejecutó y dio ese resultado. Lo que sólo consta en la documentación de un
 producto se marca «Sin comprobar».
 
+## Versión 4.4.2
+
+Preparada el 3 de diciembre de 2026 con Datalum v2.315.0 (commit `5808682eb4e7`), que
+producción sirve ese día según su `/health`, y con v2.316.0 (commit `6d35b6314f93`), que
+llega después. La Skill sólo cambia su número. Los controles del cliente tienen el código
+de la 4.4.1; cambia la lista derivada del contrato. El cotejo de cada despliegue es el de
+la 4.4.0.
+
+Entre v2.304.0 y v2.315.0 producción pasó por trece versiones, de v2.304.1 a v2.314.0, y la
+lectura de cada hora las anotó como `contrato_no_disponible`. Sus contratos no se armaron:
+v2.315.0 se compara directamente con v2.304.0. Un rollback a una de las trece vuelve a
+anotar `contrato_no_disponible`.
+
+### v2.315.0 y v2.316.0
+
+Los contratos se armaron del código de cada commit con el método de la 3.0.0, el 3 de
+diciembre. El de `dee23b3fe544` (v2.304.0), armado igual, sale con la huella del guardado
+(`fccc68e683f0`): el método sigue valiendo. «Con la 4.4.1» y «con la 4.4.2» son lo que da
+`contract.compare` con los requisitos de cada versión.
+
+| Versión | Commit | Contrato, herramientas | Instrucciones | Usadas que cambian | Con la 4.4.1 | Con la 4.4.2 |
+|---|---|---|---|---|---|---|
+| v2.315.0 | `5808682eb4e7` | `49274d234f73`, 102 | `415327bb5ee3` | — | revision | compatible |
+| v2.316.0 | `6d35b6314f93` | `df5998d92615`, 102 | `415327bb5ee3` | — | revision | compatible |
+
+Las dos piden revisión con la 4.4.1 sólo por las instrucciones. Ninguna quita una
+herramienta o un argumento que el plugin usa, ni vuelve obligatorio uno nuevo.
+
+| Qué cambió | En qué versión | Cómo | ¿Pide cambiar la Skill o `compat/requisitos.json`? |
+|---|---|---|---|
+| Las instrucciones del servidor | v2.315.0 | El párrafo de los estados dice que retirar es `retire_objects`, con su prueba y la orden de la persona. Antes decía que retirar lo que está en Activo lo hace una persona en el panel, como activar y aprobar. La frase de recuperar ya no enumera qué se recupera con `propose_*` (indicador, característica, conjunto) y qué con `upsert_*` (gráfica, artefacto). v2.316.0 manda el mismo texto, byte a byte | `compat/requisitos.json` sí: la huella entra en `instrucciones_revisadas` y el texto queda en `compat/instrucciones/415327bb5ee3.txt`. La Skill no: no dice cómo se retira nada ni depende de esa enumeración, deja la activación al panel y manda la orden de la persona donde el esquema la declara |
+| Cuatro herramientas nuevas | v2.315.0 | `propose_materialized_view`, `propose_materialized_view_backfill` y `request_materialized_view_activation` proponen una vista materializada de un conjunto, la recarga de un rango de días (`from`, `to`) y su activación. `retire_objects` retira objetos (`objects`); por omisión sólo prueba (`dry_run: true`) y retira con `dry_run: false`. Las cuatro aceptan `user_request_quote`, opcional | No. La Skill no las nombra. `client/contract-facts.json` les da destino: `dataset` a las tres primeras y `objects` a `retire_objects` |
+| La definición de diez herramientas que el plugin no usa | Entre v2.304.1 y v2.315.0 | `edit_agent_profile`, `export_dataset_csv`, `get_artifact_kit`, `get_catalog_state`, `propose_dataset`, `propose_dimension`, `propose_metric`, `run_workflow`, `test_artifact` y `upsert_artifact`. De ellas sólo `get_artifact_kit` cambia de argumentos: acepta `example` y `query`, opcionales | No |
+| `profile_table` | v2.316.0 | Su descripción nombra un tipo de conector menos en la nota de los valores más frecuentes. Los argumentos no cambian. Es lo único distinto entre v2.315.0 y v2.316.0 | No |
+
+Las ocho herramientas que la Skill nombra y las otras que los controles del cliente tratan
+aparte (`brain_write`, `delete_my_memories` y `workspace_purge`) tienen en las dos la misma
+definición y los mismos argumentos que en v2.304.0.
+
+Los controles del cliente no conocen `dry_run`. Una llamada a `retire_objects` con
+`dry_run: false` no lleva `confirm`, así que el control de la vista previa no la trata como
+un cambio: la prueba antes de retirar y la orden de la persona las piden las instrucciones
+del servidor y la descripción de la herramienta.
+
+### Qué se ejecutó
+
+El 3 de diciembre, sobre `main` (4.4.1, `3da1d1c`):
+
+| Qué | Resultado |
+|---|---|
+| `/health` de producción, 14:28 UTC | Sirve `5808682eb4e7`, v2.315.0 |
+| `contract.compare` de los dos contratos con los requisitos de la 4.4.1 | `revision`: las instrucciones cambiaron. Los derivados suman los destinos de las cuatro herramientas nuevas |
+| `compat.py aviso` y `compat.py evaluar` sin credencial, con el contrato de `5808682eb4e7`, tras anotar la huella de las instrucciones | Producción confirma el commit, cotejo `minima` con `pide_credencial`, clase `compatible`, resultado `actualizado` con la versión 4.4.2. Deja el contrato de producción, `compat/contratos/5808682eb4e7.json`, `client/contract-facts.json` y el número nuevo. La entrada del CHANGELOG que escribe se rehízo a mano |
+| `compat/contratos/6d35b6314f93.json` | Escrito con `contract.validate` y `pipeline.write_json`, como lo escribe `evaluar` |
+| `compat.py evaluar` sin contrato en el aviso, como la lectura de cada hora, en una copia desechable de la rama | `compatible_sin_cambios`, con el contrato tomado de `compat/contratos/`: fundida, esa lectura cierra v2.315.0 sin publicar nada |
+| `pipeline.evaluate` en otra copia desechable, con una salud que dice `6d35b6314f93` y el 401 real de producción | `compatible_sin_cambios`: el contrato de producción pasa a `df5998d92615` y nada más cambia. `check.py` y las pruebas pasan sobre esa copia |
+| `python3 scripts/check.py` | Pasa (102 herramientas) |
+| `python3 -m unittest discover -s tests -t .` | 223 pruebas, todas pasan |
+| `node --test tests/client/*.test.js` | 151 pruebas, todas pasan |
+| `python3 scripts/package.py` | `dist/datalum-skill.zip`, cuatro archivos |
+| `claude plugin validate .`, con el CLI de la aplicación de escritorio (2.1.334) | Pasa, con avisos |
+
+| Qué | Dónde se prueba |
+|---|---|
+| Producción es v2.315.0 o v2.316.0, su texto está leído y los derivados son los suyos | `LaVersion316` en `tests/compat/test_automation.py` |
+| Pasar de una a otra no publica nada y sólo cambia `profile_table` | El mismo |
+| Sin la huella de las instrucciones, las dos piden revisión | El mismo |
+| Entran cuatro herramientas, no sale ninguna, y lo que el plugin usa no cambia | El mismo |
+| Un rollback a v2.304.0 o a v2.301.0 deriva la lista sin las cuatro y nada más | `LaVersion304` y `LaVersion301`, en el mismo archivo |
+| La versión es la 4.4.2, el CHANGELOG la pone primero y la Skill no nombra las cuatro | `LaVersion442` en `tests/docs/test_documentos.py` |
+
+Sin comprobar: el catálogo completo que sirve producción a una conexión con sesión, porque
+sigue sin haber credencial de lectura; el contrato sale del código de cada commit. v2.316.0
+no estaba en producción al preparar la versión. Las evaluaciones con modelo no se corrieron:
+la Skill no cambia de conducta.
+
 ## Versión 4.4.1
 
 Preparada el 28 de noviembre de 2026 contra el tren v2.309.0 de Datalum, que todavía no
