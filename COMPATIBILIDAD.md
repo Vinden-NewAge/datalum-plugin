@@ -4,6 +4,83 @@ Qué versión del plugin se comprobó contra qué, y cómo. «Comprobado» quier
 algo se ejecutó y dio ese resultado. Lo que sólo consta en la documentación de un
 producto se marca «Sin comprobar».
 
+## Versión 4.4.3
+
+Preparada el 7 de diciembre de 2026 con Datalum v2.319.3 (commit `eab2b4c684ad`), que
+producción sirve ese día según su `/health`. La Skill sólo cambia su número. Los
+controles del cliente y la lista derivada del contrato son los de la 4.4.2. El cotejo de
+cada despliegue es el de la 4.4.0.
+
+Entre v2.316.0 y v2.319.3 producción pasó por v2.317.0, v2.318.0, v2.319.1 y v2.319.2, y la
+lectura de cada hora las anotó como `contrato_no_disponible`. Sus contratos no se armaron:
+v2.319.3 se compara directamente con v2.316.0. Un rollback a una de las cuatro vuelve a
+anotar `contrato_no_disponible`.
+
+### v2.319.3
+
+El contrato se armó del código del commit con el mismo método que el de la 4.4.2, el 7 de
+diciembre. El de v2.316.0, armado igual, sale con la huella del guardado (`df5998d92615`):
+el método sigue valiendo. Las huellas de las ocho definiciones y de las instrucciones son
+las que declara la prueba del servidor que fija lo que el plugin revisa.
+
+| Versión | Commit | Contrato, herramientas | Instrucciones | Usadas que cambian | Con la 4.4.2 | Con la 4.4.3 |
+|---|---|---|---|---|---|---|
+| v2.319.3 | `eab2b4c684ad` | `23ceb28ec5d0`, 102 | `6e743e8d638f` | Las ocho, sólo de texto | revision | compatible |
+
+Con la 4.4.2 pide revisión por las ocho definiciones y por las instrucciones. No quita una
+herramienta o un argumento que el plugin usa, ni vuelve obligatorio uno nuevo.
+
+Cada definición se leyó contra `skills/datalum/SKILL.md`, frase por frase:
+
+| Herramienta | Qué cambió frente a v2.316.0 | ¿Contradice a la Skill? |
+|---|---|---|
+| `brain_index` | Glosario en la descripción y en `connector`, `include_drafts`, `limit`, `locale`, `run_id`, `selection_context` y `version`. `cursor` pide la continuación con los mismos `mode`, `version`, `locale` e `include_drafts`, para que salga del mismo paquete. `unit` dice que el aviso de cambio sólo compara llamadas con los mismos `mode`, `include_drafts`, `version` y `locale` | No. La Skill continúa con el `next_cursor` devuelto y no cambia esos argumentos entre una llamada y su continuación |
+| `brain_read` | Glosario en la descripción y en sus argumentos. `offset` pide la continuación con los mismos `mode`, `version`, `locale` e `include_drafts`. `mode` y `version` ganan descripción: `full` o `light`, y una versión guardada por su número | No. La Skill continúa con el `next_offset` devuelto y no usa `mode` ni `version` |
+| `forget` | Glosario: «Retira», «olvidar no elimina», «el id de list_memories» | No. La Skill no describe cómo se olvida |
+| `list_agents` | Glosario: «indícaselo», «Pregunta siempre… antes de llamar use_agent», «Sólo lectura» | No. La Skill pide preguntar con el modelo recomendado y usar sin preguntar el único agente |
+| `list_memories` | Glosario: «el mismo límite», «lo indica», «una memoria completa» | No |
+| `release_agent` | Glosario: «sin agente», «como máximo uno», «sólo esta conversación» | No. La Skill suelta con las palabras de la persona y luego elige |
+| `remember` | Glosario: «cada paso hecho lleva quién y cuándo (su forma, en `body_md`)», «invalida», «no se escribe nada»; `body_md`, `scope` y `slug` con las mismas palabras | No. La Skill deja la forma al cerebro y al esquema, y actualiza con el mismo nombre |
+| `use_agent` | Glosario: «límites, reglas y persona completos», «incluye», «ejecuta», «indica», «reeligiendo»; `agent` y `model` dicen «envía» | No. Lo que la Skill dice de `mission`, `fuera_de_la_respuesta`, `leelo_antes_de_actuar`, `connectors`, `herramientasRetiradas`, `aviso_del_modelo` y `sello_posterior` sigue valiendo |
+
+| Qué cambió | Cómo | ¿Pide cambiar la Skill o `compat/requisitos.json`? |
+|---|---|---|
+| Las instrucciones del servidor | Pasan de `415327bb5ee3` a `6e743e8d638f` con el mismo contenido y el glosario: rótulos «Estados:», «Arranque:» y «Reglas:», «así se devuelve en», «indícalo», «incluye», «indica», «Envía su `selection_context` en cada llamada», «nunca auto-actives», «escribe en serie», «se rechaza indicándolo». «Editar un agente activo no lo saca de servicio» pasa a «lo mantiene en Activo». Miden 2 002 caracteres | `compat/requisitos.json` sí: la huella entra en `instrucciones_revisadas` y el texto queda en `compat/instrucciones/6e743e8d638f.txt`. La Skill no: no habla de editar agentes y lo demás dice lo mismo que ella |
+| Las ocho definiciones que la Skill nombra | Las de la tabla de arriba. Ningún nombre de argumento ni obligatorio cambia | `compat/requisitos.json` sí: las ocho huellas entran en `definiciones_revisadas`. La Skill no |
+| Cinco herramientas que la Skill no nombra ganan un argumento opcional | `preparation_ref` en `profile_table`, `request_dataset_activation`, `request_materialized_view_activation` y `run_query`; `change_control` en `propose_materialized_view` | No. Lo que la Skill dice de un resultado en preparación vale también para ellas |
+| Las demás definiciones | Glosario y descripciones nuevas de argumentos | No |
+
+Las que llevan la orden de la persona (`delete_my_memories`, `workspace_purge` y las cuatro
+de las ocho) y `brain_write` cambian de definición pero no de argumentos.
+
+### Qué se ejecutó
+
+El 7 de diciembre, sobre la rama de la 4.4.2 (`9ec2660`):
+
+| Qué | Resultado |
+|---|---|
+| `/health` de producción, 18:02 UTC | Sirve `eab2b4c684ad`, v2.319.3 |
+| `compat.py aviso` y `compat.py evaluar` sin credencial, con el contrato de `eab2b4c684ad` y los requisitos de la 4.4.2, en una copia desechable de la rama | Cotejo `minima` con `pide_credencial`, clase `revision`, resultado `revision_requerida` por las instrucciones y las ocho definiciones. `compat.py cerrar --simular` anota esa línea y no publica |
+| `compat.py evaluar` con el mismo aviso, tras anotar las huellas | Clase `compatible`, resultado `compatible_sin_cambios`: deja el contrato de producción y `compat/contratos/eab2b4c684ad.json`. `client/contract-facts.json` no cambia y la versión tampoco; el número 4.4.3 se puso a mano |
+| `compat.py evaluar` sin contrato en el aviso, como la lectura de cada hora, en una copia desechable de la rama | `compatible_sin_cambios`, con el contrato tomado de `compat/contratos/`: fundida, esa lectura cierra v2.319.3 sin publicar nada |
+| `python3 scripts/check.py` | Pasa (102 herramientas) |
+| `python3 -m unittest discover -s tests -t .` | 231 pruebas, todas pasan |
+| `node --test tests/client/*.test.js` | 151 pruebas, todas pasan |
+| `python3 scripts/package.py` | `dist/datalum-skill.zip`, cuatro archivos |
+
+| Qué | Dónde se prueba |
+|---|---|
+| Producción es v2.319.3, sus textos están leídos y los derivados son los suyos | `LaVersion319` en `tests/compat/test_automation.py` |
+| Pasar de v2.316.0 a v2.319.3, o volver, no publica nada | El mismo |
+| Sin las nueve huellas, v2.319.3 pide revisión por cada una | El mismo |
+| Cambian las 102 definiciones, no entra ni sale ninguna y sólo cinco que el plugin no usa ganan un argumento | El mismo |
+| Un rollback a v2.315.0 o v2.316.0 no pide revisión ni cambia lo derivado | `LaVersion316`, en el mismo archivo |
+| La versión es la 4.4.3 y el CHANGELOG la pone primero | `LaVersion443` en `tests/docs/test_documentos.py` |
+
+Sin comprobar: el catálogo completo que sirve producción a una conexión con sesión, porque
+sigue sin haber credencial de lectura; el contrato sale del código del commit. Las
+evaluaciones con modelo no se corrieron: la Skill no cambia de conducta.
+
 ## Versión 4.4.2
 
 Preparada el 3 de diciembre de 2026 con Datalum v2.315.0 (commit `5808682eb4e7`), que

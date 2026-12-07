@@ -978,12 +978,10 @@ class LaVersion297(unittest.TestCase):
             self.assertEqual(comparison["incompatible"] + comparison["revision"], [], version)
 
     def test_sin_la_lectura_de_use_agent_v2_295_0_pide_revision(self):
-        """Sin la huella leída de `use_agent`, el flujo para en v2.295.0 y las siguientes."""
+        """Sin la huella leída de `use_agent`, el flujo para en v2.295.0 y las siguientes.
+        Se quita la huella que sirve v2.295.0, no la última: v2.319.3 añade otra."""
         old = self.load("compat/requisitos.json")
-        old["definiciones_revisadas"] = {
-            name: hashes[:-1] if name == "use_agent" else hashes
-            for name, hashes in old["definiciones_revisadas"].items()
-        }
+        old["definiciones_revisadas"]["use_agent"].remove(contract.by_name(self.stored("b252076b9e36"))["use_agent"]["h"])
         self.assertEqual(
             contract.compare(self.stored("b252076b9e36"), old)["revision"],
             ["la definición de `use_agent` cambió y nadie la ha leído contra la Skill"],
@@ -1051,7 +1049,7 @@ class LaVersion301(unittest.TestCase):
         return contract.validate(self.load(f"compat/contratos/{commit}.json"))
 
     def test_v2_301_0_y_sus_textos_estan_revisados(self):
-        """Desde la 4.4.2 producción es v2.315.0 (`LaVersion316`). Un rollback a v2.301.0
+        """Desde la 4.4.3 producción es v2.319.3 (`LaVersion319`). Un rollback a v2.301.0
         no pide revisión; la lista derivada pierde las cuatro herramientas que entran en
         v2.315.0 y nada más, así que el flujo la regenera y publica un parche."""
         facts = self.load("client/contract-facts.json")
@@ -1130,7 +1128,7 @@ class LaVersion304(unittest.TestCase):
         return contract.validate(self.load(f"compat/contratos/{commit}.json"))
 
     def test_v2_304_0_y_sus_textos_estan_revisados(self):
-        """Desde la 4.4.2 producción es v2.315.0 (`LaVersion316`). Un rollback a v2.304.0
+        """Desde la 4.4.3 producción es v2.319.3 (`LaVersion319`). Un rollback a v2.304.0
         no pide revisión; la lista derivada pierde las cuatro herramientas que entran en
         v2.315.0 y nada más, así que el flujo la regenera y publica un parche."""
         facts = self.load("client/contract-facts.json")
@@ -1220,14 +1218,15 @@ class LaVersion316(unittest.TestCase):
     def stored(self, commit: str) -> dict:
         return contract.validate(self.load(f"compat/contratos/{commit}.json"))
 
-    def test_produccion_es_v2_315_0_o_v2_316_0_y_sus_textos_estan_revisados(self):
-        """Fundida la 4.4.2, la lectura de cada hora deja en producción la que se sirva
-        de las dos; con cualquiera, los derivados son los de esta versión."""
-        summary = contract.validate(self.load("compat/contrato-produccion.json"))
-        self.assertIn(summary, [self.stored(commit) for _, commit in self.VERSIONES])
-        comparison = contract.compare(summary, self.load("compat/requisitos.json"), current_facts=self.load("client/contract-facts.json"))
-        self.assertEqual(comparison["incompatible"] + comparison["revision"], [])
-        self.assertFalse(comparison["derivados_cambian"])
+    def test_v2_315_0_y_v2_316_0_y_sus_textos_estan_revisados(self):
+        """Desde la 4.4.3 producción es v2.319.3 (`LaVersion319`). Un rollback a v2.315.0
+        o a v2.316.0 no pide revisión y deriva lo mismo: no publica nada."""
+        requirements = self.load("compat/requisitos.json")
+        facts = self.load("client/contract-facts.json")
+        for version, commit in self.VERSIONES:
+            comparison = contract.compare(self.stored(commit), requirements, current_facts=facts)
+            self.assertEqual(comparison["incompatible"] + comparison["revision"], [], version)
+            self.assertFalse(comparison["derivados_cambian"], version)
 
     def test_pasar_de_una_a_otra_no_publica_nada(self):
         """v2.316.0 tras v2.315.0, o un rollback a v2.315.0: `compatible` sin derivados
@@ -1284,6 +1283,99 @@ class LaVersion316(unittest.TestCase):
             nuevo = contract.by_name(self.stored(commit))
             for name in sorted(names):
                 self.assertEqual(nuevo[name], anterior[name], f"{version} {name}")
+
+
+class LaVersion319(unittest.TestCase):
+    """Producción pasa de v2.316.0 a v2.319.3. No entra ni sale ninguna herramienta, pero
+    cambian las 102 definiciones: las descripciones se reescriben con el glosario aprobado
+    y algunos argumentos ganan descripción. Cinco herramientas que el plugin no usa ganan
+    un argumento opcional. Las instrucciones del servidor cambian con el mismo glosario.
+    Las ocho que nombra la Skill y las instrucciones están leídas contra ella."""
+
+    ROOT = Path(__file__).resolve().parents[2]
+    COMMIT = "eab2b4c684ad"
+    ANTERIOR = "6d35b6314f93"
+    INSTRUCCIONES = "6e743e8d638f06865557ce67e5e94bb67661b3e286ec00c7d4473fccad420806"
+    ARGUMENTOS_NUEVOS = {
+        "profile_table": ["preparation_ref"],
+        "propose_materialized_view": ["change_control"],
+        "request_dataset_activation": ["preparation_ref"],
+        "request_materialized_view_activation": ["preparation_ref"],
+        "run_query": ["preparation_ref"],
+    }
+    USA = ElArranquePorPartes.USA
+
+    def load(self, relative: str) -> dict:
+        return json.loads((self.ROOT / relative).read_text(encoding="utf-8"))
+
+    def stored(self, commit: str) -> dict:
+        return contract.validate(self.load(f"compat/contratos/{commit}.json"))
+
+    def test_produccion_es_v2_319_3_y_sus_textos_estan_revisados(self):
+        summary = contract.validate(self.load("compat/contrato-produccion.json"))
+        self.assertEqual(summary, self.stored(self.COMMIT))
+        self.assertEqual(summary["huella"][:12], "23ceb28ec5d0")
+        comparison = contract.compare(summary, self.load("compat/requisitos.json"), current_facts=self.load("client/contract-facts.json"))
+        self.assertEqual(comparison["incompatible"] + comparison["revision"], [])
+        self.assertFalse(comparison["derivados_cambian"])
+
+    def test_desde_v2_316_0_y_de_vuelta_no_publica_nada(self):
+        """v2.319.3 tras v2.316.0, o un rollback a v2.316.0: `compatible` y sin derivados
+        que cambien."""
+        requirements = self.load("compat/requisitos.json")
+        facts = self.load("client/contract-facts.json")
+        nuevo, anterior = self.stored(self.COMMIT), self.stored(self.ANTERIOR)
+        for summary, previous in ((nuevo, anterior), (anterior, nuevo)):
+            comparison = contract.compare(summary, requirements, previous=previous, current_facts=facts)
+            self.assertEqual(comparison["clase"], "compatible")
+            self.assertFalse(comparison["derivados_cambian"])
+
+    def test_las_ocho_cambian_de_definicion_y_no_de_argumentos(self):
+        """Las ocho que nombra la Skill cambian de huella, cada una leída, y ni ellas ni
+        las que llevan la orden de la persona cambian de argumentos."""
+        requirements = self.load("compat/requisitos.json")
+        antes, ahora = contract.by_name(self.stored(self.ANTERIOR)), contract.by_name(self.stored(self.COMMIT))
+        for name in self.USA:
+            self.assertNotEqual(ahora[name]["h"], antes[name]["h"], name)
+            self.assertIn(ahora[name]["h"], requirements["definiciones_revisadas"][name], name)
+        for name in sorted(set(self.USA) | set(requirements["citas_humanas"]) | {"brain_write"}):
+            self.assertEqual((ahora[name]["p"], ahora[name]["r"]), (antes[name]["p"], antes[name]["r"]), name)
+
+    def test_sin_la_lectura_piden_revision_las_ocho_y_las_instrucciones(self):
+        old = self.load("compat/requisitos.json")
+        ahora = contract.by_name(self.stored(self.COMMIT))
+        old["instrucciones_revisadas"].remove(self.INSTRUCCIONES)
+        for name in self.USA:
+            old["definiciones_revisadas"][name].remove(ahora[name]["h"])
+        self.assertEqual(
+            contract.compare(self.stored(self.COMMIT), old)["revision"],
+            ["las instrucciones que el servidor manda al conectar cambiaron y nadie las ha leído contra la Skill"]
+            + [f"la definición de `{name}` cambió y nadie la ha leído contra la Skill" for name in sorted(self.USA)],
+        )
+
+    def test_las_instrucciones_nuevas_estan_guardadas_y_revisadas(self):
+        text = (self.ROOT / "compat/instrucciones/6e743e8d638f.txt").read_text(encoding="utf-8")
+        self.assertEqual(contract.sha256_text(text), self.INSTRUCCIONES)
+        self.assertEqual(self.stored(self.COMMIT)["instrucciones_sha256"], self.INSTRUCCIONES)
+        self.assertIn(self.INSTRUCCIONES, self.load("compat/requisitos.json")["instrucciones_revisadas"])
+        for phrase in (
+            "Retirar es retire_objects, con su prueba y la orden de la persona.",
+            "Editar un agente activo lo mantiene en Activo.",
+            "Arranque: 1) list_agents y pregunta a la persona qué agente usar.",
+            "escribe en serie; ante rate_limited espera retry_after y reintenta.",
+        ):
+            self.assertIn(phrase, text)
+
+    def test_no_entra_ni_sale_ninguna_y_cinco_ganan_un_argumento_opcional(self):
+        antes, ahora = contract.by_name(self.stored(self.ANTERIOR)), contract.by_name(self.stored(self.COMMIT))
+        self.assertEqual(set(ahora), set(antes))
+        self.assertEqual(len(ahora), 102)
+        self.assertTrue(all(ahora[n]["h"] != antes[n]["h"] for n in ahora))
+        nuevos = {n: sorted(set(ahora[n]["p"]) - set(antes[n]["p"])) for n in ahora if ahora[n]["p"] != antes[n]["p"]}
+        self.assertEqual(nuevos, self.ARGUMENTOS_NUEVOS)
+        for name in self.ARGUMENTOS_NUEVOS:
+            self.assertEqual(ahora[name]["r"], antes[name]["r"], name)
+            self.assertNotIn(name, self.USA)
 
 
 class Events(unittest.TestCase):

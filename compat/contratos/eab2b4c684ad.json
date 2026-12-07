@@ -1,0 +1,1753 @@
+{
+  "esquema": 1,
+  "herramientas": [
+    {
+      "h": "551bb92478a6291ee90c33b963bbd8867685b55f839ffa1ee8aabd98cdadee88",
+      "n": "add_agent_document",
+      "p": [
+        "agentId",
+        "body",
+        "description",
+        "kind",
+        "run_id",
+        "selection_context",
+        "title",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "body",
+        "description",
+        "kind",
+        "title",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "7dceeed00b9f67b8b23cd0da53664d1694d731af9b199c05ccfa340f01bf29d6",
+      "n": "apply_batch",
+      "p": [
+        "change_note",
+        "confirm",
+        "connector",
+        "cursor",
+        "document",
+        "format",
+        "operations",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "260c5abb5687150897e53870a5ba8f60a4d918f18e6f13c7280eb1d96213c9e8",
+      "n": "apply_solution_update",
+      "p": [
+        "confirm",
+        "run_id",
+        "selection_context",
+        "solution",
+        "user_request_quote"
+      ],
+      "r": [
+        "solution"
+      ]
+    },
+    {
+      "h": "26fac3b040fff49a46e49f99ec0b8c52d9ff7d9b2f1028e793f9bd7f5634ad40",
+      "n": "attach_agent_document",
+      "p": [
+        "agentId",
+        "documentId",
+        "run_id",
+        "selection_context",
+        "sort",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "documentId",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "5dad1eeda5f30dd2f0a8fea4a17a1ff48b83aa89102cd3bbe309ca0da134880e",
+      "n": "attach_draft_connector",
+      "p": [
+        "agentId",
+        "connector",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "connector",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "98b622f4e23efc731c08b88eab804bd92fdefcf15dba6c12f22a00d52d306dba",
+      "n": "attach_draft_document",
+      "p": [
+        "agentId",
+        "documentId",
+        "run_id",
+        "segment",
+        "selection_context",
+        "sort",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "documentId",
+        "segment",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "f9e63a86f33f4952d8bf915b7b7881e6763acb1884a893dfa0c963923a358f49",
+      "n": "brain_import",
+      "p": [
+        "files",
+        "run_id"
+      ],
+      "r": [
+        "files"
+      ]
+    },
+    {
+      "h": "c8bfaaf705f168c2ef343ff2e0c49d95dbab8af814dd7ced828fb88734064b9f",
+      "n": "brain_index",
+      "p": [
+        "connector",
+        "cursor",
+        "include_drafts",
+        "limit",
+        "locale",
+        "mode",
+        "path",
+        "run_id",
+        "selection_context",
+        "unit",
+        "version"
+      ],
+      "r": []
+    },
+    {
+      "h": "97b1b45205fd6263159e347e242829fd4f59b2b0178599b01be645c231db043e",
+      "n": "brain_manifest",
+      "p": [
+        "connector",
+        "include_drafts",
+        "locale",
+        "mode",
+        "run_id",
+        "selection_context",
+        "unit",
+        "version"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "4747ae4770abd3bc90b756cb476690cc36023698511a5ba79bc843f068d10e64",
+      "n": "brain_read",
+      "p": [
+        "concept_id",
+        "connector",
+        "include_drafts",
+        "locale",
+        "max_bytes",
+        "mode",
+        "offset",
+        "run_id",
+        "selection_context",
+        "unit",
+        "version"
+      ],
+      "r": [
+        "concept_id"
+      ]
+    },
+    {
+      "h": "8f4af94d1a209570f93920c5c84cc4f0f0c92d6955655e347b9c21cedfaab103",
+      "n": "brain_search",
+      "p": [
+        "connector",
+        "include_drafts",
+        "limit",
+        "locale",
+        "mode",
+        "q",
+        "run_id",
+        "selection_context",
+        "tag",
+        "type",
+        "unit",
+        "version"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "7887f4eb557d88756369101c910448bf7241839906c131b0815a3fe11df0f368",
+      "n": "brain_write",
+      "p": [
+        "body_md",
+        "concept_id",
+        "documents",
+        "kind",
+        "run_id",
+        "scope",
+        "selection_context",
+        "tagline",
+        "title",
+        "user_request_quote"
+      ],
+      "r": [
+        "concept_id",
+        "title",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "f293dcfc74fe5156c975c81684f5180371433909dd3c4ca89d52dbeab550f344",
+      "n": "cancel_run",
+      "p": [
+        "reason",
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "6ec4f393ac6a785bf5f3110f9f445566ae25944186364553d8bdbc2355de4196",
+      "n": "clone_agent",
+      "p": [
+        "name",
+        "run_id",
+        "selection_context",
+        "templateAgentId",
+        "user_request_quote"
+      ],
+      "r": [
+        "templateAgentId",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "822db8d50fc827e64c82016e07af9fc8d65071b5178823b27931572144f68d59",
+      "n": "compare_template",
+      "p": [
+        "connector",
+        "run_id",
+        "selection_context",
+        "template_id",
+        "version"
+      ],
+      "r": [
+        "connector",
+        "template_id"
+      ]
+    },
+    {
+      "h": "39dbf9ceab1016945a4895efd872e71289aeae450ad2307cc9fefb29fd8dd7cd",
+      "n": "complete_run",
+      "p": [
+        "evidence",
+        "memory",
+        "run_id",
+        "selection_context",
+        "status",
+        "user_request_quote"
+      ],
+      "r": [
+        "status"
+      ]
+    },
+    {
+      "h": "c8ec708c2f53f7eb27b163aecc1c23c071ba59e6289d6d5b6735d82d44f5736a",
+      "n": "curate_table",
+      "p": [
+        "compact",
+        "confirm",
+        "connector",
+        "run_id",
+        "selection_context",
+        "tables",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "tables"
+      ]
+    },
+    {
+      "h": "588770cd8be6563f334f9b0a3057e62e9b185c6963843d986c4f2da14760421b",
+      "n": "delete_my_memories",
+      "p": [
+        "confirm",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "confirm",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "a62b4988524cbea576d0178b29bbc4c558e7021130cf54f94e6df85e3f0490e4",
+      "n": "describe_connector",
+      "p": [
+        "confirm",
+        "connector",
+        "description",
+        "run_id",
+        "selection_context",
+        "time_zone",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "88dda7501f5a9a15b33384904eabde976903b2e748b2079b737f6a82540baba5",
+      "n": "describe_dataset_fields",
+      "p": [
+        "confirm",
+        "connector",
+        "dataset",
+        "fields",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dataset"
+      ]
+    },
+    {
+      "h": "62f70df5a97e8cb33b33fa74a597655cb936f91a145d9cdbe2ea39e9fa05fdef",
+      "n": "describe_table",
+      "p": [
+        "connector",
+        "run_id",
+        "selection_context",
+        "table"
+      ],
+      "r": [
+        "connector",
+        "table"
+      ]
+    },
+    {
+      "h": "e9d8e7b063ba50d0d433e0772faa44a6d28f8f97b0880a1788cb6649c68c83a7",
+      "n": "detach_agent_document",
+      "p": [
+        "agentId",
+        "documentId",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "documentId",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "dcbe28fc62f3bbd1991262806522d3b68629e33813acddbae8e96f7e51394f2b",
+      "n": "detach_draft_connector",
+      "p": [
+        "agentId",
+        "connector",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "connector",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "87dfdcb7572da785b91c68b13cca24431cf6387d8fdc382d07219eca46c09bd1",
+      "n": "detach_draft_document",
+      "p": [
+        "agentId",
+        "documentId",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "documentId",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "feb7b1ee3bbf3db978e072ba92042af42692a1dbcd9b4623b8860b9c531e9f71",
+      "n": "edit_agent_profile",
+      "p": [
+        "agentId",
+        "herramientasRetiradas",
+        "icon",
+        "name",
+        "orchestrationMode",
+        "proposalsEnabled",
+        "recommendedModel",
+        "run_id",
+        "selection_context",
+        "tagline",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "7f1c182cc017d344c77eb3ce7545034744bfede712f563ff7bb3fe811c589a36",
+      "n": "edit_draft_agent",
+      "p": [
+        "agentId",
+        "icon",
+        "name",
+        "proposalsEnabled",
+        "run_id",
+        "selection_context",
+        "tagline",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "b242c94101f966fd3aa01fe6bcf7bfd80917830fa1c98623615e5d0b79c08380",
+      "n": "export_brain",
+      "p": [
+        "connector",
+        "connectors",
+        "format",
+        "include_drafts",
+        "locale",
+        "mode",
+        "run_id",
+        "scope",
+        "selection_context",
+        "version"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "4f3e8006a260dad62553e36f63b0d0a7cf3ba256bb6bb2d5e7c30bdf2037a65d",
+      "n": "export_chart_csv",
+      "p": [
+        "chart",
+        "connector",
+        "drill",
+        "filters",
+        "format",
+        "params",
+        "preparation_ref",
+        "run_id",
+        "selection_context",
+        "time_grain",
+        "version_id"
+      ],
+      "r": [
+        "chart",
+        "connector"
+      ]
+    },
+    {
+      "h": "9857b04f66b282991893a75777aad5f760dce878e16f32432d5bc76f23ab1d7d",
+      "n": "export_dataset_csv",
+      "p": [
+        "connector",
+        "dataset",
+        "params",
+        "preparation_ref",
+        "run_id",
+        "selection_context",
+        "version"
+      ],
+      "r": [
+        "connector",
+        "dataset"
+      ]
+    },
+    {
+      "h": "334eb0d85f6f7986e671d4813727160a1cbb866ec3de61f569376c719e172b06",
+      "n": "forget",
+      "p": [
+        "memory",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "memory",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "f6c93f47c59ddf33065bab4d39af14967fb632aa83a6b5fec9e23f0cc7f6b61a",
+      "n": "get_artifact",
+      "p": [
+        "artifact",
+        "connector",
+        "draft",
+        "list_after",
+        "mode",
+        "queries_from",
+        "run_id",
+        "selection_context",
+        "template_max_bytes",
+        "template_offset",
+        "type",
+        "version"
+      ],
+      "r": [
+        "connector",
+        "type"
+      ]
+    },
+    {
+      "h": "459491ed9ba66f502dd0c1d60ab05f82ca3f8ddf4ddda2db1ae5e20ae40aaab7",
+      "n": "get_artifact_kit",
+      "p": [
+        "example",
+        "fonts",
+        "query",
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "fa043a2e62b7a1198d2f77b6295ac1e616a041540da959793c9652de4cb7d9ce",
+      "n": "get_catalog_state",
+      "p": [
+        "connector",
+        "cursor",
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "61758824d5bb1fc76b1b931e5157e3b5826a48c25eaa555ed949ae1b2a6a2704",
+      "n": "get_chart",
+      "p": [
+        "chart",
+        "connector",
+        "mode",
+        "run_id",
+        "selection_context",
+        "version"
+      ],
+      "r": [
+        "chart",
+        "connector"
+      ]
+    },
+    {
+      "h": "57d1687f26868609ce273222a032e15dc6b36c009b9349cf57e3ad135be3c84e",
+      "n": "get_execution_sql",
+      "p": [
+        "connector",
+        "execution_ref",
+        "run_id",
+        "selection_context"
+      ],
+      "r": [
+        "connector",
+        "execution_ref"
+      ]
+    },
+    {
+      "h": "be0e6a69d6d74523aba03e84d616b05b84b11ada6b73591f98b4563b3bcad9ea",
+      "n": "get_filter_set",
+      "p": [
+        "connector",
+        "filter_set",
+        "run_id",
+        "selection_context",
+        "version"
+      ],
+      "r": [
+        "connector",
+        "filter_set"
+      ]
+    },
+    {
+      "h": "2ee8229329b55dd7b0dcf2105813c3d9d50da561691a95324723dc6899ed879f",
+      "n": "get_model",
+      "p": [
+        "connector",
+        "include_drafts",
+        "locale",
+        "run_id",
+        "selection_context",
+        "version"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "5eb927138253f0a1a183fe34eb798d790eddb9c958a8cd3133c9d5f0e49cb26d",
+      "n": "install_solution",
+      "p": [
+        "acuerdoRef",
+        "run_id",
+        "selection_context",
+        "solutionVersionId",
+        "user_request_quote"
+      ],
+      "r": [
+        "solutionVersionId",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "84cda9bee7fa2710a46c5027982c6f18ac5b35d688c54d2e1ddc15bc29cf4f63",
+      "n": "list_agent_documents",
+      "p": [
+        "agentId",
+        "run_id",
+        "selection_context"
+      ],
+      "r": [
+        "agentId"
+      ]
+    },
+    {
+      "h": "837324f0d2fae93925d2bc5d89d51bb09d1ea410450b7d38fe1ffe2429be680a",
+      "n": "list_agents",
+      "p": [
+        "run_id"
+      ],
+      "r": []
+    },
+    {
+      "h": "fbd171d00fbeebc99bb89c012208881e6baba8a9e6b57406e571d4460bd9a6bc",
+      "n": "list_dimension_values",
+      "p": [
+        "cap",
+        "connector",
+        "cursor",
+        "dimension",
+        "preparation_ref",
+        "run_id",
+        "search",
+        "selection_context"
+      ],
+      "r": [
+        "connector",
+        "dimension"
+      ]
+    },
+    {
+      "h": "83deb575559e87981c606df0fa64817e330e09b4343d95b04de0a2ad611e2caa",
+      "n": "list_filter_sets",
+      "p": [
+        "connector",
+        "run_id",
+        "selection_context"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "ba8791b29d4c265941162969cd8eabd74a4faafa035ae5bc46f34c509e6f1fe2",
+      "n": "list_memories",
+      "p": [
+        "cursor",
+        "kind",
+        "memory",
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "e1a047ccb688f4a5bdb114db73153b42b965946864cc833e2e3f9b4798742444",
+      "n": "list_my_attempts",
+      "p": [
+        "limit",
+        "only_failed",
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "3fae5ae34dbdfa527256f3ee92409d8f5967c5838915a7e3e9f83769c99886da",
+      "n": "list_my_curations",
+      "p": [
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "25c826ea82b8b08a4060f37ae2886052e6df20dcf642e39e459b6d94b24d58bf",
+      "n": "list_my_proposals",
+      "p": [
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "4414ba717a8275b3cd7804351f7809e470afe5a4b3b7bb136d21fdb7e6304ef5",
+      "n": "list_organization_agents",
+      "p": [
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "130527443c24bcde6565de4ad36051720af982a4f6155401ce04b1f0b358c89d",
+      "n": "list_proposals",
+      "p": [
+        "limit",
+        "offset",
+        "owner_id",
+        "run_id",
+        "selection_context",
+        "state"
+      ],
+      "r": []
+    },
+    {
+      "h": "b759b387aeb81aa9f8d635fca769bc025e734bc99ce0a0b9e897d200e160d2c9",
+      "n": "list_solutions",
+      "p": [
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "4b5db99795c2da84ddd99e4ed90cd55d660c8e1c49a20e9d074ca0ce097e0d8d",
+      "n": "list_tables",
+      "p": [
+        "compact",
+        "connector",
+        "cursor",
+        "page_size",
+        "prefix",
+        "run_id",
+        "selection_context"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "3276d0bbdf927fb801669e015988c0a2d38298b545a1a23db5a2e18f1787c744",
+      "n": "list_templates",
+      "p": [
+        "connector",
+        "run_id",
+        "selection_context"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "af7a969bcf0ff556d893fd07c456429a4a0e98d32f256eaa9aa5b276d1954b3b",
+      "n": "profile_table",
+      "p": [
+        "connector",
+        "preparation_ref",
+        "refresh",
+        "run_id",
+        "selection_context",
+        "table"
+      ],
+      "r": [
+        "connector",
+        "table"
+      ]
+    },
+    {
+      "h": "d37eda804c2bf382d6b1abe88244f4bd708599c76b4e256821530ee7b6c5f542",
+      "n": "propose_agent",
+      "p": [
+        "connectors",
+        "documents",
+        "family",
+        "herramientas_retiradas",
+        "name",
+        "orchestration_mode",
+        "proposals_enabled",
+        "run_id",
+        "selection_context",
+        "tagline",
+        "user_request_quote"
+      ],
+      "r": [
+        "name",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "8a433f1cb0e59b9da3c139a2c815b67cf8347d07eac038ac68e4b8f91e3cc2ee",
+      "n": "propose_column_rename",
+      "p": [
+        "confirm",
+        "connector",
+        "new_name",
+        "old_name",
+        "run_id",
+        "selection_context",
+        "table",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "new_name",
+        "old_name",
+        "table"
+      ]
+    },
+    {
+      "h": "e435b48063dfdc3ef72a83dce08e0a48e4e883c7bba578dd1cbfe2517337af12",
+      "n": "propose_dataset",
+      "p": [
+        "business_definition",
+        "change_note",
+        "confirm",
+        "connector",
+        "default_params",
+        "if_match",
+        "name",
+        "run_id",
+        "selection_context",
+        "sql",
+        "tier",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "name",
+        "sql"
+      ]
+    },
+    {
+      "h": "d83a50ef4374e034eeb62642d5105d338b367080868789ce11198a19ac4217a1",
+      "n": "propose_dimension",
+      "p": [
+        "aliases",
+        "business_definition",
+        "change_note",
+        "closed_list",
+        "confirm",
+        "connector",
+        "definition",
+        "dimension_class",
+        "expr",
+        "filter_only",
+        "if_match",
+        "name",
+        "new_name",
+        "rolls_up_to",
+        "run_id",
+        "selection_context",
+        "source_column",
+        "source_table",
+        "time_grain",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "expr",
+        "name"
+      ]
+    },
+    {
+      "h": "c3e333b810747d7db3fe7fac4896c20edb2d9a2a2396c4d30ada8bf8fe890c0a",
+      "n": "propose_materialized_view",
+      "p": [
+        "change_control",
+        "change_note",
+        "confirm",
+        "connector",
+        "coverage",
+        "dataset",
+        "dataset_version",
+        "description",
+        "history_months",
+        "max_read_minutes",
+        "metrics",
+        "partition_column",
+        "reread_days",
+        "run_id",
+        "schedule",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dataset",
+        "description",
+        "history_months",
+        "partition_column",
+        "reread_days"
+      ]
+    },
+    {
+      "h": "50ec0dbf1c0ab53dc67c8476463b6d0b264f9fcb5e03037bc8dacf3bb84c425d",
+      "n": "propose_materialized_view_backfill",
+      "p": [
+        "confirm",
+        "connector",
+        "dataset",
+        "from",
+        "run_id",
+        "selection_context",
+        "to",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dataset",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "h": "110d71e203195ed69684bb7e2777792f813ef938504812a8532d3795e6bbb4ec",
+      "n": "propose_metric",
+      "p": [
+        "aggregation",
+        "aliases",
+        "business_definition",
+        "change_note",
+        "confirm",
+        "connector",
+        "conversion_calculation",
+        "conversion_entity",
+        "conversion_window",
+        "cumulative_window",
+        "currency",
+        "definition",
+        "derived_formula",
+        "from_dimension",
+        "if_match",
+        "metric_class",
+        "metric_refs",
+        "name",
+        "new_name",
+        "non_additive_collapse",
+        "non_additive_dimension",
+        "non_additive_elements",
+        "percentile_value",
+        "period_date_column",
+        "period_sum",
+        "run_id",
+        "selection_context",
+        "source_table",
+        "unit",
+        "user_request_quote",
+        "valid_dimensions",
+        "value_format"
+      ],
+      "r": [
+        "connector",
+        "name"
+      ]
+    },
+    {
+      "h": "27f8e0f6918c0e2a35ccfeb12bbe95fe1b24cb1518119a9ce2661c30a8b09f72",
+      "n": "propose_solution_install",
+      "p": [
+        "column_mappings",
+        "confirm",
+        "connector",
+        "run_id",
+        "selection_context",
+        "suggest_by_type",
+        "template_id",
+        "user_request_quote",
+        "version"
+      ],
+      "r": [
+        "connector",
+        "template_id"
+      ]
+    },
+    {
+      "h": "44619fd8840f03b1df6493c7be8f0e3f0867187e049f7125e910287c46d7db1f",
+      "n": "propose_template",
+      "p": [
+        "change_note",
+        "confirm",
+        "connector",
+        "description",
+        "name",
+        "run_id",
+        "selection_context",
+        "slug",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "slug"
+      ]
+    },
+    {
+      "h": "8ddea6b90135a984ae41c239af7c60a29f8d36c6d19b2fc1dbcb1d0988f9c1df",
+      "n": "read_library_document",
+      "p": [
+        "documentId",
+        "max_bytes",
+        "offset",
+        "run_id",
+        "selection_context"
+      ],
+      "r": [
+        "documentId"
+      ]
+    },
+    {
+      "h": "9f07cb9f8ea15c48ea4978fe28b84eb510d57830a9eae43a5bc35fe6fda46960",
+      "n": "release_agent",
+      "p": [
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "2638b3e6d0cd0dc81a28fd80f0ecda237db05f3e72251a2a14e77f671107c9ac",
+      "n": "remember",
+      "p": [
+        "body_md",
+        "kind",
+        "run_id",
+        "scope",
+        "selection_context",
+        "slug",
+        "title",
+        "user_request_quote"
+      ],
+      "r": [
+        "body_md",
+        "kind",
+        "title",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "e447ae4158e0d2ba836870744a0b8565d0c6184fce075b5fc68ec931ac26261c",
+      "n": "render_chart",
+      "p": [
+        "chart",
+        "connector",
+        "drill",
+        "filters",
+        "group_by",
+        "height",
+        "metric",
+        "params",
+        "pixel_ratio",
+        "preparation_ref",
+        "run_id",
+        "selection_context",
+        "time_grain",
+        "version_id",
+        "width"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "83745172e7234e0e422ad0b71ed49e732bea3a708ad1332f15cec3ebe895b5c2",
+      "n": "reorder_agent_documents",
+      "p": [
+        "agentId",
+        "order",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "order",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "f5fad9807bd06c9329be70252f5f8f045f726b26651b4919c5efc46b9d45cc6b",
+      "n": "reorder_draft_documents",
+      "p": [
+        "agentId",
+        "order",
+        "run_id",
+        "segment",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "order",
+        "segment",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "bbbf7b931e119863645c1c4e5fab48eaac5cc097c5b3379ebc812409bbe465c2",
+      "n": "request_dataset_activation",
+      "p": [
+        "confirm",
+        "connector",
+        "dataset",
+        "preparation_ref",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dataset"
+      ]
+    },
+    {
+      "h": "454f8057d11f540828e30781503e8c45d099d48e13b699ade64caa2ae20002dd",
+      "n": "request_materialized_view_activation",
+      "p": [
+        "confirm",
+        "connector",
+        "dataset",
+        "preparation_ref",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dataset"
+      ]
+    },
+    {
+      "h": "e3de5cd6a28ad2daf694915116a55fd0433bfa58cd88c228a592e2a6207f37a8",
+      "n": "retire_objects",
+      "p": [
+        "connector",
+        "dry_run",
+        "note",
+        "objects",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "objects"
+      ]
+    },
+    {
+      "h": "134e4c5d8cd69dbd1663c0966e16a080946561fc43d2612fd3ce8d37afa0f4d8",
+      "n": "run_artifact",
+      "p": [
+        "active_version",
+        "artifact",
+        "connector",
+        "filters",
+        "params",
+        "run_id",
+        "selection_context",
+        "tile",
+        "type",
+        "version"
+      ],
+      "r": [
+        "artifact",
+        "connector",
+        "type"
+      ]
+    },
+    {
+      "h": "3fdaaa1302d8f2f5f61e599c78bcf2a706a53606c7c6eaee78b3b2f47303d041",
+      "n": "run_dataset",
+      "p": [
+        "connector",
+        "cursor",
+        "dataset",
+        "params",
+        "preparation_ref",
+        "row_format",
+        "run_id",
+        "selection_context",
+        "version"
+      ],
+      "r": [
+        "connector",
+        "dataset"
+      ]
+    },
+    {
+      "h": "698d22c585276544e1c65897515352f3bd17d0c1bd5a56e0291fd37187f1d1d6",
+      "n": "run_metric",
+      "p": [
+        "calendar_axis",
+        "compare",
+        "connector",
+        "cursor",
+        "filters",
+        "group_by",
+        "limit",
+        "metric",
+        "metrics",
+        "order_by",
+        "params",
+        "preparation_ref",
+        "row_format",
+        "run_id",
+        "selection_context",
+        "share_of_total",
+        "time_grain",
+        "window"
+      ],
+      "r": [
+        "connector"
+      ]
+    },
+    {
+      "h": "e514cc15b36852b498a13f0ba50b9187a43caf718f7ba8d3eab5bb63782f9f9d",
+      "n": "run_query",
+      "p": [
+        "connector",
+        "cursor",
+        "limit",
+        "page_size",
+        "preparation_ref",
+        "projection",
+        "row_format",
+        "run_id",
+        "sample",
+        "selection_context",
+        "sql"
+      ],
+      "r": [
+        "connector",
+        "sql"
+      ]
+    },
+    {
+      "h": "e67ababbef41242413d6b65ff86e49c537004cfec3494e1fd5470650b4d594a7",
+      "n": "run_workflow",
+      "p": [
+        "inputs",
+        "run_id",
+        "selection_context",
+        "test_case",
+        "workflow"
+      ],
+      "r": []
+    },
+    {
+      "h": "2a2789c89678de71d2d17cc4a54b5db2b5d9750904186d358819fdf6963e81a5",
+      "n": "save_artifact_edit",
+      "p": [
+        "artifact",
+        "change_note",
+        "change_summary",
+        "confirm",
+        "connector",
+        "if_match",
+        "run_id",
+        "selection_context",
+        "type",
+        "user_request_quote"
+      ],
+      "r": [
+        "artifact",
+        "connector",
+        "type"
+      ]
+    },
+    {
+      "h": "b8a0cf90de066f7f03529212f9905faa2d33e822cba0aef8c1764106b0f5fe6c",
+      "n": "save_chart_edit",
+      "p": [
+        "change_note",
+        "change_summary",
+        "chart",
+        "confirm",
+        "connector",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "chart",
+        "connector"
+      ]
+    },
+    {
+      "h": "41e3573804afe9ae20ad4aa2a74c426cf883464943f917b9eede096bb7a9efd6",
+      "n": "search_model",
+      "p": [
+        "connector",
+        "limit",
+        "query",
+        "run_id",
+        "selection_context"
+      ],
+      "r": [
+        "connector",
+        "query"
+      ]
+    },
+    {
+      "h": "f64d2891bb5515bd3aa5a954f6d0f8368d8816466d4935b339381182fe2b21e2",
+      "n": "set_chart_options",
+      "p": [
+        "chart",
+        "chart_type",
+        "confirm",
+        "connector",
+        "options",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "chart",
+        "connector"
+      ]
+    },
+    {
+      "h": "76a92c684098546951af78074b1abf8ebd7f75c9918836d78a96cf99e6a4e90c",
+      "n": "set_connector_links",
+      "p": [
+        "confirm",
+        "connector",
+        "links",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "links"
+      ]
+    },
+    {
+      "h": "11aca17d0e00e0e1603269c5bbe1c1eb1716eeb2d0698b1350f175aa3e50b411",
+      "n": "set_proposal_state",
+      "p": [
+        "action",
+        "confirm",
+        "note",
+        "priority",
+        "priority_reason",
+        "proposal_id",
+        "resolution",
+        "run_id",
+        "selection_context",
+        "state",
+        "user_request_quote"
+      ],
+      "r": [
+        "action",
+        "confirm",
+        "proposal_id",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "40b7c8f1b36e885f1b81e20e71ab8161951da4f76e094a2b9c33de43983e36e7",
+      "n": "set_relations",
+      "p": [
+        "confirm",
+        "connector",
+        "relations",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "relations"
+      ]
+    },
+    {
+      "h": "a8f71936f8f8c0e8ef997ca904cbdbede8e3f7100d281e0d3a38529c6c5b1ca5",
+      "n": "submit_proposal",
+      "p": [
+        "body",
+        "context",
+        "how_to_verify",
+        "kind",
+        "run_id",
+        "selection_context",
+        "title",
+        "user_request_quote",
+        "what_happens",
+        "what_is_asked",
+        "where"
+      ],
+      "r": [
+        "title",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "dd69794cdb7684ee99b02e8c1b21034ea242f7e5071dfcc8f19a4b349dfa93b0",
+      "n": "test_artifact",
+      "p": [
+        "artifact",
+        "confirm",
+        "connector",
+        "if_match",
+        "requests",
+        "run_id",
+        "selection_context",
+        "type",
+        "user_request_quote",
+        "version_id"
+      ],
+      "r": [
+        "artifact",
+        "connector",
+        "type"
+      ]
+    },
+    {
+      "h": "45b738048fc8a1f2c00c5bf38c64ec756c9506040d85be5686317e22b3100772",
+      "n": "test_chart",
+      "p": [
+        "chart",
+        "confirm",
+        "connector",
+        "if_match",
+        "params",
+        "preparation_ref",
+        "run_id",
+        "selection_context",
+        "user_request_quote",
+        "version_id"
+      ],
+      "r": [
+        "chart",
+        "connector"
+      ]
+    },
+    {
+      "h": "f6b4e68e7c84618b4aeb212c1af253f5fdab9d403f7fcc9284f420b98071a3b9",
+      "n": "test_dimension",
+      "p": [
+        "confirm",
+        "connector",
+        "dimension",
+        "if_match",
+        "params",
+        "preparation_ref",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dimension"
+      ]
+    },
+    {
+      "h": "d18af6397c6652fb94e1399ba81b6a5657a0817ae02ec697ac81e43f2dc905e9",
+      "n": "test_filter_set",
+      "p": [
+        "confirm",
+        "connector",
+        "filter_set",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "filter_set"
+      ]
+    },
+    {
+      "h": "b7ceb07a9b8e941128a2f6c016f16a3a2f8a1747f3716938b57eb1f9e98b110b",
+      "n": "test_metric",
+      "p": [
+        "confirm",
+        "connector",
+        "filters",
+        "group_by",
+        "if_match",
+        "metric",
+        "params",
+        "preparation_ref",
+        "run_id",
+        "selection_context",
+        "share_of_total",
+        "time_grain",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "metric"
+      ]
+    },
+    {
+      "h": "b163b1efe28efd639dbc603401cf9a28c4d695c6fb094d54c49e0dc14951ccbc",
+      "n": "toggle_agent_document",
+      "p": [
+        "agentId",
+        "documentId",
+        "enabled",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "agentId",
+        "documentId",
+        "enabled",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "bc49f851e7344a822531616684ca9bcf25102a899e2aeb888ea74a032aad00f7",
+      "n": "upsert_artifact",
+      "p": [
+        "business_definition",
+        "change_note",
+        "confirm",
+        "connector",
+        "contract_version",
+        "datasets_refs",
+        "edits",
+        "if_match",
+        "metrics",
+        "name",
+        "projection",
+        "run_id",
+        "selection_context",
+        "spec",
+        "template",
+        "template_offset",
+        "type",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "name",
+        "type"
+      ]
+    },
+    {
+      "h": "d34d683a1cbca4ab939a3c750d440c7f2984b34149f2edbe445dca6ead75b181",
+      "n": "upsert_chart",
+      "p": [
+        "business_definition",
+        "change_note",
+        "chart_type",
+        "confirm",
+        "connector",
+        "if_match",
+        "name",
+        "run_id",
+        "selection_context",
+        "spec",
+        "user_request_quote"
+      ],
+      "r": [
+        "chart_type",
+        "connector",
+        "name",
+        "spec"
+      ]
+    },
+    {
+      "h": "af8c2541f173d35737ef890407e497527ea3b94190664a590b42f4f888deb506",
+      "n": "upsert_filter_set",
+      "p": [
+        "business_definition",
+        "change_note",
+        "confirm",
+        "connector",
+        "filters",
+        "if_match",
+        "name",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "filters",
+        "name"
+      ]
+    },
+    {
+      "h": "7d5bb8774dccbb3f893f0956adcd63d05ac2a97ed59c02de03cbfc01bdd6e103",
+      "n": "use_agent",
+      "p": [
+        "agent",
+        "model",
+        "provider",
+        "run_id",
+        "selection_context",
+        "user_choice_quote"
+      ],
+      "r": [
+        "agent",
+        "user_choice_quote"
+      ]
+    },
+    {
+      "h": "9778e0aa839ad558e1561c8c640ab7fa2d3e5b22408cd47e5c6ac8ad9d8ada9b",
+      "n": "workspace_migrate",
+      "p": [
+        "nombre",
+        "run_id",
+        "selection_context",
+        "sql",
+        "user_request_quote"
+      ],
+      "r": [
+        "nombre",
+        "sql",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "07902c51f1c90deec6797093a86cde2026ac8b8268c380ac8f3b257751bbadf8",
+      "n": "workspace_purge",
+      "p": [
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "39103177c03fd31c20e15d989696d2cde018ad753a15ae7dd19cc508db6a35bd",
+      "n": "workspace_query",
+      "p": [
+        "run_id",
+        "selection_context",
+        "sql"
+      ],
+      "r": [
+        "sql"
+      ]
+    },
+    {
+      "h": "8d63f61d55fdbe758eacab20989d0a0c11a59cda80891a20d6fcc600d65df86f",
+      "n": "workspace_restore",
+      "p": [
+        "checkpoint",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "checkpoint",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "8f144c2a53ff8b46b6d073a44a465fdc70457921488afa105b4f2874f8fae6a7",
+      "n": "workspace_schema",
+      "p": [
+        "run_id",
+        "selection_context"
+      ],
+      "r": []
+    },
+    {
+      "h": "fd0ce18816a42ba4b8e90e8d8a0fd0c5bd38c7ab93ef55e5bacbff3c28231805",
+      "n": "workspace_undelete",
+      "p": [
+        "ids",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "ids",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "d967a55ad1374127e410adad870c0c72122137258e433afc01e8a76e90b2554e",
+      "n": "workspace_undo",
+      "p": [
+        "run_id",
+        "selection_context",
+        "tabla"
+      ],
+      "r": []
+    },
+    {
+      "h": "7a421ef735ce36abb122a65db91f64fc88b87b49aafa5c448d46726d9a5831f6",
+      "n": "workspace_write",
+      "p": [
+        "run_id",
+        "selection_context",
+        "sql",
+        "user_request_quote"
+      ],
+      "r": [
+        "sql",
+        "user_request_quote"
+      ]
+    },
+    {
+      "h": "b0aa9d1ff363ba81c1f426280466a6be625eba4b28c264ea8c7bc7abb0665f08",
+      "n": "write_agent_document",
+      "p": [
+        "body",
+        "description",
+        "documentId",
+        "name",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "documentId",
+        "user_request_quote"
+      ]
+    }
+  ],
+  "huella": "23ceb28ec5d03749b127cd936ddf660e68115c2dd45fb758432b97800d3b01b7",
+  "instrucciones_sha256": "6e743e8d638f06865557ce67e5e94bb67661b3e286ec00c7d4473fccad420806",
+  "protocolo": "2025-06-18"
+}
