@@ -4,6 +4,56 @@ Cada versión del plugin de Datalum dice qué cambia para quien usa la Skill, co
 versión del servidor se comprobó y qué hay que hacer para recibirla. La más reciente va
 primero.
 
+## [4.4.3] - 2026-12-07
+
+Frente a la 4.4.2 la Skill no cambia de conducta: sólo cambia su número. Pone el plugin al
+día con Datalum v2.319.3, que producción sirve el 7 de diciembre. El servidor reescribe con
+el glosario aprobado las descripciones de sus 102 herramientas y sus instrucciones; las ocho
+herramientas que la Skill nombra y las instrucciones se leyeron contra ella y no la
+contradicen. Sube el número de parche.
+
+### Cambiado
+
+- Nada de lo que llega a una instalación cambia fuera del número. `client/contract-facts.json`
+  derivado del contrato de v2.319.3 es el mismo de la 4.4.2, y el código de los controles
+  del cliente también.
+
+### Servidor
+
+- Comprobada con Datalum v2.319.3, commit `eab2b4c684ad`, que producción sirve el 7 de
+  diciembre según su `/health`. Contrato `23ceb28ec5d0`, armado de su código. La lista
+  sigue en 102 herramientas: no entra ni sale ninguna.
+- Cambian las 102 definiciones. Las descripciones se escriben con el glosario aprobado
+  («indica», «límite», «sólo», «envía», «ejecuta», sin mayúsculas de énfasis) y algunos
+  argumentos ganan descripción. En las ocho que la Skill nombra no cambia ningún nombre de
+  argumento ni cuáles son obligatorios. Además de las palabras, `brain_index` y
+  `brain_read` dicen que una continuación se pide con los mismos `mode`, `version`,
+  `locale` e `include_drafts` que la llamada anterior, y `brain_read` describe `mode` y
+  `version`. La Skill no cambia esos argumentos entre una llamada y su continuación: no lo
+  contradice.
+- Cinco herramientas que la Skill no nombra ganan un argumento opcional: `preparation_ref`
+  en `profile_table`, `request_dataset_activation`,
+  `request_materialized_view_activation` y `run_query`, y `change_control` en
+  `propose_materialized_view`.
+- Las instrucciones del servidor pasan de `415327bb5ee3` a `6e743e8d638f` con el mismo
+  glosario: rótulos en minúscula, «se devuelve en», «indica», «envía», y «editar un agente
+  activo lo mantiene en Activo» en lugar de «no lo saca de servicio». La Skill no dice nada
+  que eso contradiga. La huella queda leída en `compat/requisitos.json`, con su texto en
+  `compat/instrucciones/6e743e8d638f.txt`.
+- Entre v2.316.0 y v2.319.3 producción pasó por v2.317.0, v2.318.0, v2.319.1 y v2.319.2 sin
+  contrato. Con la 4.4.2, v2.319.3 pide revisión por las ocho definiciones y las
+  instrucciones; con esta sale `compatible` y no publica nada. Un rollback a v2.316.0 o a
+  v2.315.0 tampoco pide revisión ni cambia lo derivado.
+- El detalle está en `COMPATIBILIDAD.md`.
+
+### Para recibirla
+
+Lo de siempre, según la aplicación: `ACTUALIZAR.md`. En ChatGPT, la lista guardada del
+conector sigue sirviendo para la Skill: los argumentos de las ocho herramientas que usa no
+cambian. Quien lo administra la actualiza para que el modelo lea las descripciones nuevas y
+vea `preparation_ref` en `run_query` y `profile_table`. Una conversación abierta sigue con
+la Skill que cargó hasta que se recarga.
+
 ## [4.4.2] - 2026-12-03
 
 Frente a la 4.4.1 la Skill no cambia de conducta: sólo cambia su número. Pone el plugin al
