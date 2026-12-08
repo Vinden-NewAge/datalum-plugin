@@ -398,7 +398,7 @@
       ]
     },
     {
-      "h": "440c66d33d9e0ec82113eb18761ab9edeec18124c9d57949197008cb2782e95d",
+      "h": "212ca1b84052eb5dadccb97f2d68d84b2c21977012da804d672a8940108644dd",
       "n": "edit_agent_profile",
       "p": [
         "agentId",
@@ -477,7 +477,7 @@
       ]
     },
     {
-      "h": "762332a06ffc9477e1a7004564da6db762872e2b1aeba0dc438afd4c0da357ad",
+      "h": "5163e162d52a913c3a7cca8cb10dbe4d0b1286e40a34a39f861f1a6c5edeed14",
       "n": "export_dataset_csv",
       "p": [
         "connector",
@@ -530,17 +530,19 @@
       ]
     },
     {
-      "h": "38a2443ffd0d29e59720ae892627deeccde698571ee43342ba68be88aca43be9",
+      "h": "cf48b22bcbcefe4503217ec8bce05c558825b9b9463a76cc96f8f5326ea04412",
       "n": "get_artifact_kit",
       "p": [
+        "example",
         "fonts",
+        "query",
         "run_id",
         "selection_context"
       ],
       "r": []
     },
     {
-      "h": "15cce61f1dd0dca89eddc446cac4a84cd83bfac8a8e6c7458573eefb2108ddfb",
+      "h": "9487a5324ccd92716cf20c65a8370cc9dcf5dd44d4e74a60be2f83e7aa1149da",
       "n": "get_catalog_state",
       "p": [
         "connector",
@@ -832,7 +834,7 @@
       ]
     },
     {
-      "h": "90534be8ea6228a1246acd1592c4340a151e83664247e14f49a3e730aa1750a7",
+      "h": "690f0860d2f3a7779c665217b7948d87ec9b2db68eb0d3315f1b4eb19841bd3d",
       "n": "propose_dataset",
       "p": [
         "business_definition",
@@ -855,7 +857,7 @@
       ]
     },
     {
-      "h": "ac11b4eaf51ba0b78ab1488dcdf0603863824af6f621adcec3336ae19a358155",
+      "h": "0d2a50dc6d5ea16d4c473ea424e54d7c380614a2fb2f56f8b265ae979436713c",
       "n": "propose_dimension",
       "p": [
         "aliases",
@@ -886,7 +888,57 @@
       ]
     },
     {
-      "h": "d47baf798dad12ffbb76a9cbf271590b88f57eaec3d2ccf4850d073816cade59",
+      "h": "a0c27164772f0511465a808dc9bacb40bf4d8a61fe3bdca041f093ca67ea7e0b",
+      "n": "propose_materialized_view",
+      "p": [
+        "change_note",
+        "confirm",
+        "connector",
+        "coverage",
+        "dataset",
+        "dataset_version",
+        "description",
+        "history_months",
+        "max_read_minutes",
+        "metrics",
+        "partition_column",
+        "reread_days",
+        "run_id",
+        "schedule",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dataset",
+        "description",
+        "history_months",
+        "partition_column",
+        "reread_days"
+      ]
+    },
+    {
+      "h": "75df1cc38ff7b84337d72c68048a0bd1d6d2ee1ce1eb2a49a8bc4db196c5c467",
+      "n": "propose_materialized_view_backfill",
+      "p": [
+        "confirm",
+        "connector",
+        "dataset",
+        "from",
+        "run_id",
+        "selection_context",
+        "to",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dataset",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "h": "142ff69e0eda6800c09798ac789e93a3052fe102c2e07ac5fd86744d3b271bdc",
       "n": "propose_metric",
       "p": [
         "aggregation",
@@ -1086,6 +1138,39 @@
       ]
     },
     {
+      "h": "073e7b7b885598df660cbbe815941e8da8841d83c21d076c0ea664068742b73a",
+      "n": "request_materialized_view_activation",
+      "p": [
+        "confirm",
+        "connector",
+        "dataset",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "dataset"
+      ]
+    },
+    {
+      "h": "ed81d567489740c37fdd4ce1feff3d12e0631f42b9a5981e405c3567837aab3d",
+      "n": "retire_objects",
+      "p": [
+        "connector",
+        "dry_run",
+        "note",
+        "objects",
+        "run_id",
+        "selection_context",
+        "user_request_quote"
+      ],
+      "r": [
+        "connector",
+        "objects"
+      ]
+    },
+    {
       "h": "ab40667a5b7551505c3c7bbe0763412e1c066fe3fd490484e0021401f85be87e",
       "n": "run_artifact",
       "p": [
@@ -1173,7 +1258,7 @@
       ]
     },
     {
-      "h": "e35a79415e68519d75418f8c1e548e09cf2dc0619061c81e2c35392c126ff415",
+      "h": "70d9f65fa6ae4a3468e7e85bda33f56a26007d735810b653e03f6583ec75ea61",
       "n": "run_workflow",
       "p": [
         "inputs",
@@ -1333,7 +1418,7 @@
       ]
     },
     {
-      "h": "ff7d394475fd1062a2a167d89c1d953d771e93022ba70b26ec5ec541bd7e922e",
+      "h": "ceffe8e66cfe50f24aad94d945bdfc6a33b23fcb949d713182dba71ba7abbe65",
       "n": "test_artifact",
       "p": [
         "artifact",
@@ -1450,7 +1535,7 @@
       ]
     },
     {
-      "h": "5eac70fb8118874b81fa367db1e5a032e039b5b3a59156721de679d5ffa3999c",
+      "h": "16af0abf2da7ee27e7c70b171b9988cf673d6ce2f6862bbc8f5298522f865e1c",
       "n": "upsert_artifact",
       "p": [
         "business_definition",
@@ -1657,7 +1742,7 @@
       ]
     }
   ],
-  "huella": "fccc68e683f0cc84c1a18ba540035f05b4184397d894a29df408ec8ee9949e5b",
-  "instrucciones_sha256": "20fb1c516393df92e3c9c50de7c531844ce9134d86d4028f9a32af94cc5bc3c8",
+  "huella": "49274d234f73b262d0b5d9a6bb87ebe6d794ad55e967a736b416f85cf94fe4a1",
+  "instrucciones_sha256": "415327bb5ee3baac1f6100140ed59c515a4366f757da7c7cc1f7d1fb89d6cf0d",
   "protocolo": "2025-06-18"
 }

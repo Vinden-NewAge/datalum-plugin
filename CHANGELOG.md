@@ -4,6 +4,52 @@ Cada versión del plugin de Datalum dice qué cambia para quien usa la Skill, co
 versión del servidor se comprobó y qué hay que hacer para recibirla. La más reciente va
 primero.
 
+## [4.4.2] - 2026-12-03
+
+Frente a la 4.4.1 la Skill no cambia de conducta: sólo cambia su número. Pone el plugin al
+día con Datalum v2.315.0, que producción sirve el 3 de diciembre, y con v2.316.0, que llega
+después. Las instrucciones del servidor dicen ahora cómo se retira lo que está en Activo, y
+la lista suma cuatro herramientas que la Skill no nombra. Sube el número de parche.
+
+### Cambiado
+
+- `client/contract-facts.json`, derivado del contrato de v2.315.0, da su destino a las
+  cuatro herramientas nuevas: `dataset` a las tres de vistas materializadas y `objects` a
+  `retire_objects`. Con él los controles del cliente reconocen cuándo dos llamadas van al
+  mismo objeto. El código de los controles es el de la 4.4.1.
+
+### Servidor
+
+- Comprobada con Datalum v2.315.0, commit `5808682eb4e7`, que producción sirve el 3 de
+  diciembre según su `/health`, y con el contrato de v2.316.0, commit `6d35b6314f93`,
+  armado de su código antes de que llegue a producción. La lista pasa de 98 a 102
+  herramientas: entran `propose_materialized_view`,
+  `propose_materialized_view_backfill`, `request_materialized_view_activation` y
+  `retire_objects`. No sale ninguna.
+- Las instrucciones del servidor cambian en el párrafo de los estados: retirar es
+  `retire_objects`, con su prueba y la orden de la persona, y ya no dicen que retirar lo
+  activo lo hace una persona en el panel. La frase de recuperar ya no enumera qué se
+  recupera con `propose_*` y qué con `upsert_*`. v2.315.0 y v2.316.0 mandan el mismo
+  texto. Se leyó contra la Skill, que no dice cómo se retira nada, no depende de esa
+  enumeración y manda la orden de la persona donde el esquema la declara: no lo
+  contradice. La huella `415327bb5ee3` queda leída en `compat/requisitos.json`.
+- No cambian, ni de argumentos ni de definición, las ocho herramientas que la Skill nombra
+  ni las otras que los controles del cliente tratan aparte (`brain_write`,
+  `delete_my_memories` y `workspace_purge`). Cambia la definición de diez que el plugin no
+  usa, y entre v2.315.0 y v2.316.0 sólo la descripción de `profile_table`.
+- Entre v2.304.0 y v2.315.0 producción pasó por trece versiones sin contrato. Con la 4.4.1,
+  v2.315.0 y v2.316.0 piden revisión por las instrucciones; con esta, las dos salen
+  `compatible`. `compat/contratos/` guarda sus contratos. Un rollback a v2.304.0 o a una
+  anterior vuelve a derivar la lista sin las cuatro, y la comprobación publica un parche.
+- El detalle está en `COMPATIBILIDAD.md`.
+
+### Para recibirla
+
+Lo de siempre, según la aplicación: `ACTUALIZAR.md`. En ChatGPT, la lista guardada del
+conector sigue sirviendo, porque la Skill no usa las cuatro herramientas nuevas; quien lo
+administra la actualiza cuando quiera ofrecerlas. Una conversación abierta sigue con la
+Skill que cargó hasta que se recarga.
+
 ## [4.4.1] - 2026-11-28
 
 Frente a la 4.4.0 cambia una regla de la Skill. Desde Datalum v2.309.0, mientras una
