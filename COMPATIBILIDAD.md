@@ -16,7 +16,7 @@ plugin no publica.
 ### v2.325.0
 
 Los contratos se armaron del código de cada versión con el mismo método que el de la
-4.4.3: v2.324.1 de su etiqueta y v2.325.0 del commit `b4575fc2e1` de su tren, antes de la
+4.4.3: v2.324.1 de su etiqueta y v2.325.0 del commit `68d957da68` de su tren, antes de la
 etiqueta. Las instrucciones no cambian entre las dos y se tomaron de
 `compat/instrucciones/6e743e8d638f.txt`. Las huellas de las ocho definiciones calculadas
 así son las que declara la prueba del servidor que fija lo que el plugin revisa.
@@ -24,7 +24,7 @@ así son las que declara la prueba del servidor que fija lo que el plugin revisa
 | Versión | Commit | Contrato, herramientas | Instrucciones | Usadas que cambian | Con la 4.5.0 | Con la 4.5.1 |
 |---|---|---|---|---|---|---|
 | v2.324.1 | `1347a153ddec` | `05bd5bdf03b0`, 102 | `6e743e8d638f` | Ninguna | compatible | compatible |
-| v2.325.0 | Sin etiqueta al preparar esta versión | `8ab609f88c31`, 102 | `6e743e8d638f` | `brain_index`, sólo de texto | revision | compatible |
+| v2.325.0 | Sin etiqueta al preparar esta versión | `afebf066d172`, 102 | `6e743e8d638f` | `brain_index`, sólo de texto | revision | compatible |
 
 Frente a v2.324.1 cambian tres definiciones: `brain_index`, `brain_manifest` y
 `brain_import`. No entra ni sale ninguna herramienta, y ningún nombre de argumento ni
@@ -33,7 +33,7 @@ revisión ni cambia lo derivado.
 
 | Herramienta | v2.324.0 y v2.324.1 | v2.325.0 | ¿Contradice a la Skill? |
 |---|---|---|---|
-| `brain_index` | `900262679b96` | `3df0bbfd7d52`: con `mode` `full`, por omisión, cada entrada lleva su `concept_id`, título, descripción, enlace y `ficha`, el frontmatter completo del documento. Con `light`, sólo `concept_id`, `document_id` si el documento lo tiene, título y descripción; el frontmatter se lee con `brain_read`. Sigue la frase de v2.324.0 sobre las carpetas de la memoria | No. La Skill no manda `mode`, así que recibe el índice completo, que no cambia, y de cada entrada sólo copia el `concept_id`, que está en los dos modos |
+| `brain_index` | `900262679b96` | `caef14de5b00`: con `mode` `full`, por omisión, cada entrada lleva su `concept_id`, título, descripción, enlace y `ficha`, el frontmatter completo del documento. Con `light`, sólo `concept_id`, `document_id` si el documento lo tiene, título y descripción; el frontmatter se lee con `brain_read`. Sigue la frase de v2.324.0 sobre las carpetas de la memoria. «No devuelve cuerpos ni hay forma de pedir el paquete completo» pasa a «No devuelve cuerpos ni el paquete completo», porque `brain_manifest` nombra `export_brain` en `served_by` cuando el agente lo tiene | No. La Skill no manda `mode`, así que recibe el índice completo, que no cambia, y de cada entrada sólo copia el `concept_id`, que está en los dos modos. Tampoco nombra `export_brain` ni dice que el paquete no se pueda pedir: pide abrir lo que necesita la petición y no el cerebro entero |
 | `brain_read`, `forget`, `list_agents`, `list_memories`, `release_agent`, `remember`, `use_agent` | Las de la 4.5.0 | Igual | No |
 
 | Qué más cambió | Cómo | ¿Pide cambiar la Skill o `compat/requisitos.json`? |
@@ -43,7 +43,7 @@ revisión ni cambia lo derivado.
 | El índice ligero | En `brain_index` y `mode` `light` las entradas pierden el enlace y la `ficha`. Con el manifiesto, el contrato de las respuestas del paquete pasa a 2.0.0 | No. Los dobles de las evaluaciones no llevan `brain_manifest`, `brain_import` ni una entrada con `ficha` o enlace: los de `brain_index` traen `concept_id`, título y `desc`, lo que sirven los dos modos. Sirven igual con v2.324.1 y con v2.325.0 |
 | Las instrucciones del servidor | No cambian: `6e743e8d638f` | No |
 
-`compat/requisitos.json` suma a `definiciones_revisadas` la huella `3df0bbfd7d52` de
+`compat/requisitos.json` suma a `definiciones_revisadas` la huella `caef14de5b00` de
 `brain_index` y conserva la de v2.324.0, para que el plugin sirva con las dos mientras
 producción pasa de una a otra.
 

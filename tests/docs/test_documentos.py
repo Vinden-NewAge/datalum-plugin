@@ -502,23 +502,31 @@ class LaVersion451(unittest.TestCase):
         headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
         self.assertEqual(headings[:3], ["4.5.1", "4.5.0", "4.4.3"])
         section = flat(text.split("## [4.5.1]", 1)[1].split("\n## [4.5.0]", 1)[0])
-        for word in ("v2.325.0", "v2.324.1", "`1347a153ddec`", "`900262679b96`", "`3df0bbfd7d52`", "`ficha`",
-                     "`document_id`", "`response_chars`", "`trust_tier`", "`6e743e8d638f`", "Sube el número de parche"):
+        for word in ("v2.325.0", "v2.324.1", "`1347a153ddec`", "`900262679b96`", "`caef14de5b00`", "`ficha`",
+                     "`document_id`", "`response_chars`", "`trust_tier`", "`6e743e8d638f`", "Sube el número de parche",
+                     "«No devuelve cuerpos ni el paquete completo»", "`export_brain`"):
             self.assertIn(word, section)
+        self.assertNotIn("3df0bbfd7d52", section)
         self.assertNotIn("Versión generada por la comprobación automática", section)
 
     def test_compatibilidad_dice_con_que_se_comprobo(self):
         text = read("COMPATIBILIDAD.md")
         self.assertTrue(text.split("\n## ", 2)[1].startswith("Versión 4.5.1"))
         section = flat(text.split("## Versión 4.5.1", 1)[1].split("\n## Versión 4.5.0", 1)[0])
-        for word in ("`1347a153ddec`", "v2.325.0", "`3df0bbfd7d52`", "`879b18282b7b`", "`9dab7bea5c70`",
-                     "`6e743e8d638f`", "`brain_manifest`", "`brain_import`", "Sin comprobar"):
+        for word in ("`1347a153ddec`", "v2.325.0", "`caef14de5b00`", "`879b18282b7b`", "`9dab7bea5c70`",
+                     "`6e743e8d638f`", "`brain_manifest`", "`brain_import`", "Sin comprobar", "`68d957da68`",
+                     "`afebf066d172`", "«No devuelve cuerpos ni el paquete completo»", "`export_brain`"):
             self.assertIn(word, section)
+        for word in ("3df0bbfd7d52", "b4575fc2e1", "8ab609f88c31"):
+            self.assertNotIn(word, section)
 
     def test_la_huella_de_brain_index_de_v2_325_0_esta_leida_sin_quitar_la_de_v2_324_0(self):
         reviewed = json.loads(read("compat/requisitos.json"))["definiciones_revisadas"]["brain_index"]
-        self.assertIn("3df0bbfd7d52316c866e894b84594d52a9398ee526fda0adb51a4deb8b8243f2", reviewed)
+        self.assertIn("caef14de5b007c42b338f5bb1cc5986d3e8b0e9ec465d6ea35a4c79b4507a90b", reviewed)
         self.assertIn("900262679b96851f3804eb845b330b9c37871a6a8ad35fbbf7918a2ae7e029c1", reviewed)
+        # La de b4575fc2e1 decía que no había forma de pedir el paquete completo y no salió a
+        # ningún entorno: no queda leída.
+        self.assertNotIn("3df0bbfd7d52316c866e894b84594d52a9398ee526fda0adb51a4deb8b8243f2", reviewed)
 
     def test_la_skill_no_pide_un_modo_del_indice(self):
         """Sin `mode` el índice llega completo, que en v2.325.0 no cambia. La Skill sólo usa

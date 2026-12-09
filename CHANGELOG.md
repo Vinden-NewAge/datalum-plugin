@@ -22,10 +22,13 @@ Skill: no la contradice. Sube el número de parche.
   por omisión, cada entrada lleva su `concept_id`, título, descripción, enlace y `ficha`.
   Con `light`, sólo `concept_id`, `document_id` si el documento lo tiene, título y
   descripción, y el resto se lee con `brain_read`. Conserva la frase de v2.324.0 sobre las
-  carpetas de la memoria. La Skill no manda `mode`, recibe el índice completo, que no
-  cambia, y de cada entrada sólo copia el `concept_id`. La huella pasa de `900262679b96` a
-  `3df0bbfd7d52` y queda leída en `compat/requisitos.json` junto a la anterior. Sin ella,
-  v2.325.0 pide revisión y el plugin no publica.
+  carpetas de la memoria. «No devuelve cuerpos ni hay forma de pedir el paquete completo»
+  pasa a «No devuelve cuerpos ni el paquete completo», porque `brain_manifest` nombra
+  `export_brain` en `served_by` cuando el agente lo tiene. La Skill no manda `mode`, recibe
+  el índice completo, que no cambia, y de cada entrada sólo copia el `concept_id`; tampoco
+  nombra `export_brain`. La huella pasa de `900262679b96` a `caef14de5b00` y queda leída en
+  `compat/requisitos.json` junto a la anterior. Sin ella, v2.325.0 pide revisión y el
+  plugin no publica.
 - Cambian también `brain_manifest`, que da en `chars` lo que pesa el paquete completo y en
   `response_chars` lo que mide la respuesta, y `brain_import`, que acepta paquetes de la
   versión 0.3 del formato y devuelve `trust_tier`, `stale_after` y `superseded_by` de cada
