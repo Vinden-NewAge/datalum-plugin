@@ -201,11 +201,76 @@ function legacyKey(tool, input) {
 // devolvió Datalum, nunca del contexto de la conversación: renovar el contexto del
 // mismo agente no cambia la identidad de sus operaciones.
 
-function memoryPath(conceptId) {
-  // `agents/{slug}/memoria/{nombre}`, o la forma corta `memoria/{nombre}` que Datalum
-  // también acepta.
-  const m = /^(?:agents\/[^/]+\/)?(memoria|memoria-compartida)\/([^/]+)$/.exec(String(conceptId || ''));
-  return m ? { scope: m[1] === 'memoria' ? 'personal' : 'compartida', name: m[2] } : null;
+// ── Las rutas de la memoria ─────────────────────────────────────────────────────
+// Como las nombra el contrato de Datalum desde v2.324.0. La memoria tiene dos ramas,
+// `memoria` (la personal) y `memoria-compartida`, con `agents/{slug}/` delante o sin él.
+// Detrás de la rama va el identificador que da el índice, o el nombre de la memoria en
+// una de tres carpetas:
+//   temas/{nombre}
+//   encargos/{encargo}/{nombre}
+//   encargos/{encargo}/temas/{nombre}
+// La rama personal admite antes el segmento de la persona. Se prueba primero sin él, así
+// que `memoria/encargos/temas/{nombre}` es del encargo `temas`: es la única ruta ambigua.
+// Hasta v2.323.0 la memoria no tenía carpetas y la ruta era `memoria/{nombre}`; esa
+// memoria es hoy un tema, y la forma se sigue reconociendo como tal.
+// El mismo nombre en dos carpetas son dos memorias: la carpeta forma parte del destino.
+const MEMORY_BRANCHES = new Map([['memoria', 'personal'], ['memoria-compartida', 'compartida']]);
+const TOPICS = 'temas';
+const MEMORY_FOLDER = /^(temas|encargos\/[a-z0-9][a-z0-9_]{0,79}(\/temas)?)$/;
+const MEMORY_NAME = /^[a-z0-9][a-z0-9_]{0,79}$/;
+const MEMORY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// ¿Cae la ruta en una rama de la memoria? Devuelve {scope, personal, rest} o null.
+function memoryBranch(conceptId) {
+  const parts = String(conceptId || '').replace(/^\/+/, '').split('/').filter((p) => p !== '');
+  let at = -1;
+  if (parts.length >= 1 && MEMORY_BRANCHES.has(parts[0])) at = 0;
+  else if (parts.length >= 3 && parts[0] === 'agents' && MEMORY_BRANCHES.has(parts[2])) at = 2;
+  if (at < 0) return null;
+  return { scope: MEMORY_BRANCHES.get(parts[at]), personal: parts[at] === 'memoria', rest: parts.slice(at + 1) };
+}
+
+// El documento que nombra la ruta: {id}, {folder, name} o null si no nombra ninguno.
+function memoryDocument(branch) {
+  for (const skip of branch.personal ? [0, 1] : [0]) {
+    const parts = branch.rest.slice(skip);
+    if (parts.length === 1 && MEMORY_ID.test(parts[0])) return { id: parts[0] };
+    if (parts.length < 2) continue;
+    const name = parts[parts.length - 1].replace(/\.md$/, '');
+    const folder = parts.slice(0, -1).join('/');
+    if (MEMORY_FOLDER.test(folder) && name !== '') return { folder, name };
+  }
+  // La forma de antes de las carpetas.
+  if (branch.rest.length === 1) return { folder: TOPICS, name: branch.rest[0] };
+  return null;
+}
+
+// El nombre de una memoria en `memory` de list_memories y forget: `{nombre}` es un tema
+// y `{carpeta}/{nombre}` va en una de las tres carpetas. null si no es ninguno de los dos,
+// como un identificador.
+function memoryRef(ref) {
+  const clean = String(ref || '').trim().replace(/\.md$/, '');
+  const cut = clean.lastIndexOf('/');
+  const name = cut < 0 ? clean : clean.slice(cut + 1);
+  const folder = cut < 0 ? TOPICS : clean.slice(0, cut);
+  return MEMORY_NAME.test(name) && MEMORY_FOLDER.test(folder) ? { folder, name } : null;
+}
+
+// El destino dentro de una rama. Un tema conserva el nombre solo, como lo guardaba la
+// versión anterior del plugin: una escritura pendiente de antes de actualizar sigue
+// siendo la misma.
+function memoryTarget(folder, name) {
+  return folder === TOPICS ? name : `${folder}/${name}`;
+}
+
+// La escritura que nombra una ruta de memoria. Datalum guarda el nombre convertido
+// (ver slugify); lo que no nombra una memoria sigue siendo de la rama y Datalum lo rechaza.
+function memoryWrite(conceptId) {
+  const branch = memoryBranch(conceptId);
+  if (!branch) return null;
+  const doc = memoryDocument(branch);
+  const target = doc && doc.name !== undefined ? memoryTarget(doc.folder, slugify(doc.name)) : `ruta:${branch.rest.join('/')}`;
+  return { scope: branch.scope, target };
 }
 
 function operation(state, tool, input, facts) {
@@ -227,12 +292,12 @@ function operation(state, tool, input, facts) {
     scope = input.scope === 'compartida' ? 'compartida' : 'personal';
     target = slugify(input.slug || input.title);
     memory = { title: input.title, body: input.body_md };
-  } else if (tool === 'brain_write' && memoryPath(input.concept_id)) {
-    const path = memoryPath(input.concept_id);
+  } else if (tool === 'brain_write' && memoryWrite(input.concept_id)) {
+    const path = memoryWrite(input.concept_id);
     kind = 'memory';
     op = 'memoria.escribir';
     scope = path.scope;
-    target = slugify(path.name);
+    target = path.target;
     memory = { title: input.title, body: input.body_md };
   } else if (tool === 'brain_write') {
     // Un agente nuevo por la puerta del paquete: se aplica en la primera llamada.
@@ -243,7 +308,8 @@ function operation(state, tool, input, facts) {
     kind = 'memory';
     op = 'memoria.retirar';
     scope = 'personal';
-    target = slugify(input.memory);
+    const ref = memoryRef(input.memory);
+    target = ref ? memoryTarget(ref.folder, ref.name) : slugify(input.memory);
   } else {
     // Cualquier otra herramienta: la vista previa y la aplicación de un mismo cambio
     // comparten identidad, porque `confirm` no forma parte de ella.
@@ -734,15 +800,21 @@ function errorFromText(text) {
 //   no aplicada no existe, o sigue viva la misma memoria (mismo id) que había antes
 //   incierta    cualquier otra cosa: cortada, fallida, otro destino o un id nuevo con
 //               otro contenido
+// La lectura nombra el destino con el nombre exacto con que Datalum lo busca: uno que no
+// tiene esa forma, o un identificador, no se puede asociar a una escritura.
 function memoryRead(tool, input) {
+  let scope = null;
+  let doc = null;
   if (tool === 'list_memories' && input.memory) {
-    return { scope: 'personal', target: slugify(input.memory) };
+    scope = 'personal';
+    doc = memoryRef(input.memory);
+  } else if (tool === 'brain_read' && memoryBranch(input.concept_id)) {
+    const branch = memoryBranch(input.concept_id);
+    scope = branch.scope;
+    doc = memoryDocument(branch);
   }
-  if (tool === 'brain_read' && memoryPath(input.concept_id)) {
-    const path = memoryPath(input.concept_id);
-    return { scope: path.scope, target: slugify(path.name) };
-  }
-  return null;
+  if (!doc || doc.name === undefined || !MEMORY_NAME.test(doc.name)) return null;
+  return { scope, folder: doc.folder, target: memoryTarget(doc.folder, doc.name) };
 }
 
 // El detalle de una memoria: `list_memories` lo devuelve en la raíz y `brain_read`,
@@ -775,7 +847,10 @@ function resolveFromRead(state, tool, input, outcome, now) {
   // es otro destino: no dice nada de esta escritura.
   const otherScope = outcome.ok && body.scope && normalize(body.scope) !== read.scope;
   const otherAgent = outcome.ok && body.agent_id && state.seal && body.agent_id !== state.seal.agent_id;
-  const otherTarget = otherScope || otherAgent;
+  // Desde v2.324.0 el detalle dice su carpeta; una memoria anterior a las carpetas llega
+  // sin ella y es un tema.
+  const otherFolder = outcome.ok && typeof body.folder === 'string' && body.folder !== read.folder;
+  const otherTarget = otherScope || otherAgent || otherFolder;
   if (outcome.ok && !otherTarget && body.memory_id && body.mode === 'detail') {
     state.seen[targetKey] = { id: body.memory_id, at: now };
     trim(state.seen);
@@ -923,7 +998,7 @@ function postToolUse(state, tool, input, response, ctx, facts) {
     }
   }
 
-  if (tool === 'brain_read' && input.concept_id && !memoryPath(input.concept_id)) {
+  if (tool === 'brain_read' && input.concept_id && !memoryBranch(input.concept_id)) {
     const partial = body.next_offset !== undefined && body.next_offset !== null;
     state.reads[input.concept_id] = { complete: !partial, next_offset: partial ? body.next_offset : null };
     trim(state.reads);
