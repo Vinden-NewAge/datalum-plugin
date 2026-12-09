@@ -457,3 +457,62 @@ test('una herramienta en pausa se niega con el aviso del contrato, y las demás 
   assert.equal(paused.reason, 'En pausa: díselo a la persona.');
   assert.notEqual(policy.preToolUse(state, 'list_agents', {}, facts, { now: Date.now() }).decision, 'deny');
 });
+
+// ── La salida de un conflicto ───────────────────────────────────────────────────
+// Tras `agent_context_conflict` la persona pidió otro agente. Datalum contesta que la
+// conexión tiene uno puesto (`agent_seal_held`) y pide soltarlo antes. El cliente deja
+// soltar con su orden, sin el contexto guardado, y después elegir el que pidió; lo demás
+// sigue negado, también las lecturas.
+const iso = (ms) => new Date(ms).toISOString();
+const errorText = (code) => 'Error: ' + JSON.stringify({ code, category: 'invalid_input', retryable: false });
+
+test('en un conflicto la persona puede soltar el agente y elegir el que pidió', () => {
+  const state = policy.newState('4.5.0');
+  policy.postToolUse(state, 'list_agents', {}, KEYRING, { now: T0, at: iso(T0) });
+  const human = [{ text: 'Finanzas', at: iso(T0 + 1000), kind: 'answer' }];
+  const choose = { agent: 'Finanzas', user_choice_quote: 'Finanzas', selection_context: 'ctx-de-otra' };
+  policy.postToolUseFailure(state, 'run_metric', { metric: 'ventas_netas', selection_context: 'ctx-de-otra' }, errorText('agent_context_conflict'), { now: T0 + 2000 }, FACTS);
+  assert.equal(state.seal_state, 'conflict');
+
+  const first = policy.preToolUse(state, 'use_agent', choose, FACTS, { human, now: T0 + 3000, toolUseId: 'toolu_1', mode: 'default' });
+  assert.equal(first.decision, 'pass', 'el use_agent que pide la persona sale');
+  assert.equal('selection_context' in first.input, false);
+  policy.postToolUseFailure(state, 'use_agent', first.input, errorText('agent_seal_held'), { now: T0 + 4000, toolUseId: 'toolu_1' }, FACTS);
+  assert.equal(state.seal_state, 'conflict');
+
+  assert.equal(pre(state, 'brain_index', { path: 'agents/finanzas' }, human, T0 + 5000).decision, 'deny', 'una lectura correría bajo el otro agente');
+  const release = pre(state, 'release_agent', { user_request_quote: 'suelta el otro y entra con Finanzas', selection_context: 'ctx-de-otra' }, human, T0 + 5000);
+  assert.equal(release.decision, 'pass');
+  assert.deepEqual(release.input, { user_request_quote: 'suelta el otro y entra con Finanzas' }, 'sale sin el contexto guardado');
+  assert.equal(pre(state, 'release_agent', { user_request_quote: 'suéltalo' }, human, T0 + 5000).input, undefined, 'sin contexto sale tal cual');
+
+  policy.postToolUse(state, 'release_agent', release.input, { released: true }, { now: T0 + 6000, at: iso(T0 + 6000) });
+  assert.equal(state.seal_state, 'none');
+  const again = policy.preToolUse(state, 'use_agent', { agent: 'Finanzas', user_choice_quote: 'Finanzas' }, FACTS, { human, now: T0 + 7000, mode: 'default' });
+  assert.equal(again.decision, 'pass', 'pasa con la misma respuesta de la persona');
+});
+
+test('con la selección caducada también se puede soltar el agente, sin el contexto guardado', () => {
+  const state = sealed();
+  policy.postToolUseFailure(state, 'run_metric', { metric: 'ventas_netas' }, errorText('agent_not_selected'), { now: T0 }, FACTS);
+  assert.equal(state.seal_state, 'expired');
+  assert.equal(pre(state, 'brain_index', { path: 'agents/ventas' }).decision, 'deny');
+  const release = pre(state, 'release_agent', { user_request_quote: 'cambia de agente', selection_context: 'ctx-de-esta-conversacion' });
+  assert.equal(release.decision, 'pass');
+  assert.deepEqual(release.input, { user_request_quote: 'cambia de agente' });
+});
+
+test('en un conflicto la negativa y el estado recuperado nombran las dos salidas', () => {
+  const state = sealed();
+  policy.postToolUseFailure(state, 'run_metric', { metric: 'ventas_netas' }, errorText('agent_context_conflict'), { now: T0 }, FACTS);
+  const denied = pre(state, 'run_metric', { metric: 'ventas_netas' });
+  assert.equal(denied.decision, 'deny');
+  assert.match(denied.reason, /use_agent/);
+  assert.match(denied.reason, /release_agent and their words/);
+  const resumed = policy.resumeContext(state);
+  assert.match(resumed, /use_agent/);
+  assert.match(resumed, /release_agent and their words/);
+  // Fuera del conflicto, soltar sale con el contexto de esta conversación, como siempre.
+  const other = sealed();
+  assert.equal(pre(other, 'release_agent', { user_request_quote: 'suéltalo' }).input.selection_context, 'ctx-de-esta-conversacion');
+});

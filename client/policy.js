@@ -554,6 +554,17 @@ function preToolUse(state, tool, input, facts, ctx) {
 // es válida.
 function withContext(state, tool, input, facts, out) {
   if ((facts.sin_selection_context || []).includes(tool)) return out;
+  if (tool === 'release_agent' && (state.seal_state === 'conflict' || state.seal_state === 'expired')) {
+    // Soltar el agente es la salida que pide la persona cuando quiere otro agente: su
+    // orden va en la cita que exige Datalum. Sale sin contexto, como `use_agent` aquí:
+    // con el guardado Datalum contesta otra vez el conflicto, y sin él suelta el agente
+    // que tiene puesto la conexión.
+    if ('selection_context' in input) {
+      out.input = Object.assign({}, input);
+      delete out.input.selection_context;
+    }
+    return out;
+  }
   if (state.seal_state === 'expired') {
     return {
       decision: 'deny',
@@ -568,7 +579,9 @@ function withContext(state, tool, input, facts, out) {
       decision: 'deny',
       reason:
         'This conversation got crossed with another one on the same connection. Do not repeat the call without its context: ' +
-        'it could run under the other conversation\'s agent. Ask the person which agent to continue with and call use_agent again.',
+        'it could run under the other conversation\'s agent. Ask the person which agent to continue with and select it again ' +
+        'with use_agent. If they want another agent and Datalum answers that one is in place, release it with release_agent ' +
+        'and their words, then select the one they chose.',
     };
   }
   if (state.seal_state === 'sealed' && input.selection_context !== state.seal.selection_context) {
@@ -1205,7 +1218,11 @@ function resumeContext(state) {
     );
   } else {
     lines.push(
-      `- The selection of ${state.seal.agent_name} is no longer valid (${state.seal_state}). Select it again with the person's own words before any other Datalum call.`
+      state.seal_state === 'conflict'
+        ? `- The selection of ${state.seal.agent_name} is no longer valid (conflict). Before any other Datalum call, ask the person ` +
+            'which agent to continue with and select it again with use_agent and their own words. If they want another agent ' +
+            'and Datalum answers that one is in place, release it with release_agent and their words first.'
+        : `- The selection of ${state.seal.agent_name} is no longer valid (${state.seal_state}). Select it again with the person's own words before any other Datalum call.`
     );
   }
   if (state.newer_version) {
