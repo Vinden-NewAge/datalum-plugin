@@ -48,9 +48,10 @@ menor.
 
 ### Servidor
 
-- Producción sirve Datalum v2.322.0, commit `d63b50cacc7d`, el 9 de diciembre según su
-  `/health`. v2.323.0 no cambia lo que el plugin usa. v2.324.0 llega en la misma
-  liberación que esta versión.
+- Producción servía Datalum v2.322.0, commit `d63b50cacc7d`, a las 15:05 UTC del 9 de
+  diciembre según su `/health`, y v2.323.0, commit `dcb6c248a6`, desde las 16:15 UTC. Ni
+  una ni otra cambian lo que el plugin usa. v2.324.0 llega en la misma liberación que esta
+  versión.
 - Las ocho herramientas que la Skill nombra cambian de definición en v2.322.0: la
   descripción de `run_id` dice que la ejecución abierta que operó o que espera a la persona
   se cierra antes con `complete_run` o `cancel_run`. En v2.324.0 `brain_index`,

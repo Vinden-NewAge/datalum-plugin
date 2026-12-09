@@ -7,8 +7,9 @@ producto se marca «Sin comprobar».
 ## Versión 4.5.0
 
 Preparada el 9 de diciembre de 2026. Producción sirve ese día Datalum v2.322.0 (commit
-`d63b50cacc7d`) según su `/health` de las 15:05 UTC, y v2.324.0 sale en la misma liberación
-que esta versión. Cambian los controles del cliente: reconocen la memoria con carpetas de
+`d63b50cacc7d`) según su `/health` de las 15:05 UTC, y v2.323.0 (`dcb6c248a6`) desde las
+16:15 UTC; ninguna de las dos cambia lo que el plugin usa. v2.324.0 sale en la misma
+liberación que esta versión. Cambian los controles del cliente: reconocen la memoria con carpetas de
 v2.324.0 y la forma de antes, y tras un conflicto dejan soltar el agente con la orden de la
 persona. La Skill sólo cambia su número.
 
@@ -67,6 +68,8 @@ El 9 de diciembre, sobre `main` en la 4.4.3 más seis líneas del registro (`173
 | Qué | Resultado |
 |---|---|
 | `/health` de producción, 15:05 UTC | Sirve `d63b50cacc7d`, v2.322.0 |
+| `/health` de producción, 16:15 UTC | Sirve `dcb6c248a6`, v2.323.0 |
+| Evaluaciones con modelo (`claude plugin eval`) | No corrieron: el CLI de la máquina no tenía sesión. Se corren después de publicar |
 | `python3 scripts/check.py` | Pasa (102 herramientas) |
 | `python3 -m unittest discover -s tests -t .` | 236 pruebas, todas pasan |
 | `node --test tests/client/*.test.js` | 174 pruebas, todas pasan: 23 nuevas, 19 de la memoria con carpetas y 4 de la salida del conflicto |
