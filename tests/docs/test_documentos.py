@@ -73,7 +73,7 @@ class LaSkill(unittest.TestCase):
         # leer: 301. La 4.4.0 añade el camino del Sites que el procedimiento pide publicar
         # en Datalum: 312. La 4.4.1 dice que la espera de la persona retiene las escrituras
         # que dependen de su respuesta: 316, y el tope queda justo encima. La 4.4.2, la
-        # 4.4.3 y la 4.5.0 sólo cambian el número.
+        # 4.4.3, la 4.5.0 y la 4.5.1 sólo cambian el número.
         self.assertLess(len(SKILL.splitlines()), 317, "la Skill dejó de ser corta")
 
     def test_los_entregables_siguen_al_cerebro_del_agente(self):
@@ -438,16 +438,11 @@ class LaVersion450(unittest.TestCase):
 
     OCHO = ("brain_index", "brain_read", "forget", "list_agents", "list_memories", "release_agent", "remember", "use_agent")
 
-    def test_la_version_es_la_4_5_0(self):
-        manifest = json.loads(read(".claude-plugin/plugin.json"))
-        self.assertEqual(manifest["version"], "4.5.0")
-        self.assertIn('version: "4.5.0"', SKILL)
-        self.assertIn("This is version 4.5.0 of the Datalum skill.", SKILL)
-
     def test_el_changelog_pone_la_4_5_0_encima_de_la_4_4_3(self):
         text = read("CHANGELOG.md")
         headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
-        self.assertEqual(headings[:3], ["4.5.0", "4.4.3", "4.4.2"])
+        start = headings.index("4.5.0")
+        self.assertEqual(headings[start:start + 3], ["4.5.0", "4.4.3", "4.4.2"])
         section = flat(text.split("## [4.5.0]", 1)[1].split("\n## [4.4.3]", 1)[0])
         for word in ("v2.324.0", "`temas`", "`encargos/{encargo}`", "`encargos/{encargo}/temas`", "`memoria/{nombre}`",
                      "`memoria/encargos/temas/{nombre}`", "`agent_context_conflict`", "`release_agent`", "`d63b50cacc7d`",
@@ -457,7 +452,6 @@ class LaVersion450(unittest.TestCase):
 
     def test_compatibilidad_dice_con_que_se_comprobo(self):
         text = read("COMPATIBILIDAD.md")
-        self.assertTrue(text.split("\n## ", 2)[1].startswith("Versión 4.5.0"))
         section = flat(text.split("## Versión 4.5.0", 1)[1].split("\n## Versión 4.4.3", 1)[0])
         for word in ("`d63b50cacc7d`", "v2.324.0", "`6e743e8d638f`", "Sin comprobar", "`complete_run`", "`brain_write`"):
             self.assertIn(word, section)
@@ -490,6 +484,64 @@ class LaVersion450(unittest.TestCase):
         code = (ROOT / "client/policy.js").read_text(encoding="utf-8")
         for word in ("supabase", "migraci", "1310", "1320", "carpeta_check"):
             self.assertNotIn(word, code.lower(), word)
+
+
+class LaVersion451(unittest.TestCase):
+    """La 4.5.1 pone el plugin al día con Datalum v2.325.0 sin dejar v2.324.1: la definición
+    de `brain_index` dice qué sirve cada modo y se leyó contra la Skill, que no cambia de
+    conducta. Sólo cambia su número."""
+
+    def test_la_version_es_la_4_5_1(self):
+        manifest = json.loads(read(".claude-plugin/plugin.json"))
+        self.assertEqual(manifest["version"], "4.5.1")
+        self.assertIn('version: "4.5.1"', SKILL)
+        self.assertIn("This is version 4.5.1 of the Datalum skill.", SKILL)
+
+    def test_el_changelog_pone_la_4_5_1_encima_de_la_4_5_0(self):
+        text = read("CHANGELOG.md")
+        headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
+        self.assertEqual(headings[:3], ["4.5.1", "4.5.0", "4.4.3"])
+        section = flat(text.split("## [4.5.1]", 1)[1].split("\n## [4.5.0]", 1)[0])
+        for word in ("v2.325.0", "v2.324.1", "`1347a153ddec`", "`900262679b96`", "`3df0bbfd7d52`", "`ficha`",
+                     "`document_id`", "`response_chars`", "`trust_tier`", "`6e743e8d638f`", "Sube el número de parche"):
+            self.assertIn(word, section)
+        self.assertNotIn("Versión generada por la comprobación automática", section)
+
+    def test_compatibilidad_dice_con_que_se_comprobo(self):
+        text = read("COMPATIBILIDAD.md")
+        self.assertTrue(text.split("\n## ", 2)[1].startswith("Versión 4.5.1"))
+        section = flat(text.split("## Versión 4.5.1", 1)[1].split("\n## Versión 4.5.0", 1)[0])
+        for word in ("`1347a153ddec`", "v2.325.0", "`3df0bbfd7d52`", "`879b18282b7b`", "`9dab7bea5c70`",
+                     "`6e743e8d638f`", "`brain_manifest`", "`brain_import`", "Sin comprobar"):
+            self.assertIn(word, section)
+
+    def test_la_huella_de_brain_index_de_v2_325_0_esta_leida_sin_quitar_la_de_v2_324_0(self):
+        reviewed = json.loads(read("compat/requisitos.json"))["definiciones_revisadas"]["brain_index"]
+        self.assertIn("3df0bbfd7d52316c866e894b84594d52a9398ee526fda0adb51a4deb8b8243f2", reviewed)
+        self.assertIn("900262679b96851f3804eb845b330b9c37871a6a8ad35fbbf7918a2ae7e029c1", reviewed)
+
+    def test_la_skill_no_pide_un_modo_del_indice(self):
+        """Sin `mode` el índice llega completo, que en v2.325.0 no cambia. La Skill sólo usa
+        el `concept_id` de cada entrada, que sirven los dos modos."""
+        herramientas = json.loads(read("compat/requisitos.json"))["herramientas"]
+        self.assertNotIn("mode", herramientas["brain_index"]["usa"])
+        self.assertIn(flat("copying its `concept_id` as returned"), flat(SKILL))
+        self.assertNotIn("ficha", SKILL)
+
+    def test_los_dobles_de_brain_index_sirven_con_los_dos_modos(self):
+        """Una entrada del índice en un doble trae sólo lo que el modo ligero de v2.325.0 sigue
+        sirviendo, así que el caso vale con el índice completo y con el ligero."""
+        ligera = {"concept_id", "document_id", "title", "desc"}
+        dobles = sorted((ROOT / "evals").rglob("mocks/datalum/brain_index.md"))
+        self.assertTrue(dobles)
+        for doble in dobles:
+            for linea in doble.read_text(encoding="utf-8").splitlines():
+                if not linea.strip():
+                    continue
+                for grupo in json.loads(linea).get("groups", []):
+                    for entrada in grupo["entries"]:
+                        self.assertIn("concept_id", entrada, doble)
+                        self.assertLessEqual(set(entrada), ligera, doble)
 
 
 class ElSitesPorTramosLoEscribeElAgente(unittest.TestCase):
