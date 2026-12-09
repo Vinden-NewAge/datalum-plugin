@@ -4,6 +4,88 @@ Qué versión del plugin se comprobó contra qué, y cómo. «Comprobado» quier
 algo se ejecutó y dio ese resultado. Lo que sólo consta en la documentación de un
 producto se marca «Sin comprobar».
 
+## Versión 4.5.0
+
+Preparada el 9 de diciembre de 2026. Producción sirve ese día Datalum v2.322.0 (commit
+`d63b50cacc7d`) según su `/health` de las 15:05 UTC, y v2.324.0 sale en la misma liberación
+que esta versión. Cambian los controles del cliente: reconocen la memoria con carpetas de
+v2.324.0 y la forma de antes, y tras un conflicto dejan soltar el agente con la orden de la
+persona. La Skill sólo cambia su número.
+
+### La memoria con carpetas
+
+La gramática es la que dicen las descripciones de `brain_index`, `brain_read`,
+`brain_write`, `list_memories` y `forget` en v2.324.0, cotejada con cómo lee Datalum cada
+ruta en ese commit.
+
+| Ruta o argumento | Qué nombra | Cómo lo toman los controles |
+|---|---|---|
+| `agents/{slug}/memoria/temas/{nombre}` o `memoria/temas/{nombre}` | Un tema personal | Escritura de memoria con `brain_write`; lectura de ese destino con `brain_read` |
+| `…/memoria/encargos/{encargo}/{nombre}` | El documento de un encargo | Otro destino que el tema del mismo nombre |
+| `…/memoria/encargos/{encargo}/temas/{nombre}` | Lo que un encargo guarda para un tema | Otro destino más |
+| `…/memoria-compartida/{carpeta}/{nombre}` | Lo mismo en la rama compartida | Escribir pide la confirmación de la persona, como antes |
+| `…/memoria/{persona}/{carpeta}/{nombre}` | La rama personal con el segmento de la persona | El mismo destino que sin él. Se prueba primero sin él |
+| `memoria/encargos/temas/{nombre}` | El encargo `temas`, como lo lee Datalum | Del encargo, no del tema |
+| `memoria/{nombre}`, la forma sin carpetas hasta v2.323.0 | Un tema | El mismo destino que `memoria/temas/{nombre}` |
+| `memory` en `list_memories` y `forget` | `{carpeta}/{nombre}`, o el nombre solo, que es un tema | Lo mismo que la ruta |
+| Un identificador, la rama sola o una ruta que no nombra una memoria | Ninguna memoria por su nombre | Sigue siendo memoria, no un documento del cerebro ni un agente nuevo, y no comprueba ninguna escritura |
+
+Una lectura comprueba una escritura sólo con el nombre exacto que Datalum busca (minúsculas,
+cifras y `_`). Desde v2.324.0 el detalle de una memoria dice su carpeta en `folder`: si no es
+la que se pidió, la lectura es de otro destino.
+
+### Las definiciones
+
+Las ocho herramientas que la Skill nombra cambian en v2.322.0, y cuatro de ellas otra vez en
+v2.324.0. v2.320.0, v2.321.0 y v2.323.0 no las cambian. Las huellas son las que declara la
+prueba del servidor que fija lo que el plugin revisa, en cada etiqueta.
+
+| Herramienta | v2.322.0 y v2.323.0 | v2.324.0 | ¿Contradice a la Skill? |
+|---|---|---|---|
+| `brain_index` | `5bedd6214e8e`: `run_id` dice que la ejecución abierta que operó o que espera a la persona se cierra antes con `complete_run` o `cancel_run` | `900262679b96`: dentro de cada rama un tema vive en `temas/{nombre}` y el documento de un encargo en `encargos/{encargo}/{nombre}` o `encargos/{encargo}/temas/{nombre}` | No. La Skill no habla de `run_id` ni de cómo se nombra una memoria |
+| `brain_read` | `e1017e5cf0b4`: lo de `run_id` | `499286c75f70`: una memoria se nombra por el identificador que da `brain_index` o con su carpeta | No. La Skill abre lo que lista el índice copiando su `concept_id` |
+| `forget` | `e9b94a273590`: lo de `run_id` | `b3ded29d126c`: un nombre sin carpeta es un tema; el documento de un encargo va con su carpeta | No. La Skill no describe cómo se olvida |
+| `list_agents` | `a790cdfc4212`: lo de `run_id` | Igual | No |
+| `list_memories` | `c9ec2472c139`: lo de `run_id` | `05bc51beefe7`: lo mismo que `forget` para `memory`, y `kind` admite `documento` | No. «Read first, by the memory's name» vale para un tema, que es lo único que se escribe hoy |
+| `release_agent` | `1a7774803c99`: lo de `run_id` | Igual | No. La Skill ya manda hacer la llamada que Datalum propone antes de soltar |
+| `remember` | `667c589543d0`: lo de `run_id` | Igual. Escribe en `temas` | No. Actualizar «con el mismo nombre» es el mismo tema |
+| `use_agent` | `3918e7d9f7b9`: lo de `run_id` | Igual | No |
+
+| Qué más cambió | Cómo | ¿Pide cambiar la Skill o `compat/requisitos.json`? |
+|---|---|---|
+| `brain_write` en v2.324.0 | Una memoria se escribe en `agents/{slug}/memoria/temas/{nombre}`; la ruta sin carpeta se rechaza | No. La Skill no nombra `brain_write`. Los controles reconocen las dos formas |
+| `complete_run` en v2.322.0 y v2.324.0 | En v2.322.0 cada cambio aplicado dice en `cycle.memory_pending` lo aplicado desde la última memoria escrita. En v2.324.0, con `write` la memoria se escribe antes de cerrar y, si falla, la ejecución sigue abierta; `none` no impide el cierre. Con un workflow, `completed` sólo se acepta en un paso de cierre, e `in_progress` dice que la persona respondió, con sus palabras en `user_request_quote` | No. Lo que la Skill dice de un paso que espera a la persona y de su `next_call` es lo mismo |
+| Las instrucciones del servidor | No cambian: `6e743e8d638f` | No |
+
+Ningún nombre de argumento ni obligatorio de las ocho cambia. `compat/requisitos.json` suma
+las doce huellas nuevas a `definiciones_revisadas`.
+
+### Qué se ejecutó
+
+El 9 de diciembre, sobre `main` en la 4.4.3 más seis líneas del registro (`1733173`):
+
+| Qué | Resultado |
+|---|---|
+| `/health` de producción, 15:05 UTC | Sirve `d63b50cacc7d`, v2.322.0 |
+| `python3 scripts/check.py` | Pasa (102 herramientas) |
+| `python3 -m unittest discover -s tests -t .` | 236 pruebas, todas pasan |
+| `node --test tests/client/*.test.js` | 172 pruebas, todas pasan: 21 nuevas, 18 de la memoria con carpetas y 3 de la salida del conflicto |
+| Las 21 nuevas con el `client/policy.js` de la 4.4.3 | Fallan 18. Las tres que pasan miden que la forma de antes sigue valiendo y que leer otra carpeta no resuelve nada |
+| 19 mutantes de `client/policy.js`, uno por regla nueva | Los 19 mueren |
+| `python3 scripts/package.py` | `dist/datalum-skill.zip`, cuatro archivos |
+
+| Qué | Dónde se prueba |
+|---|---|
+| Las rutas con carpeta, en las dos ramas y con y sin `agents/{slug}/`; el segmento de la persona; la ruta ambigua; la forma de antes; el nombre exacto; la carpeta del detalle | `tests/client/memoria-con-carpetas.test.js` |
+| En conflicto y con la selección caducada pasan `use_agent` y `release_agent`, sin el contexto guardado, y una lectura se niega; la negativa y el estado recuperado nombran las dos salidas | `tests/client/policy.test.js` |
+| La versión es la 4.5.0, el CHANGELOG la pone primero y las huellas están leídas | `LaVersion450` en `tests/docs/test_documentos.py` |
+
+Sin comprobar: los contratos de v2.320.0 a v2.324.0 no se armaron, y el registro anota de
+v2.320.0 a v2.322.0 como `contrato_no_disponible`; las huellas se tomaron del servidor y no
+de un `tools/list` servido. `claude plugin validate .` no se corrió: la línea de comandos no
+estaba en la máquina. Las evaluaciones con modelo no se corrieron: cambiaron los controles y
+cuestan una llamada real por caso, así que quedan para quien decida la liberación.
+
 ## Versión 4.4.3
 
 Preparada el 7 de diciembre de 2026 con Datalum v2.319.3 (commit `eab2b4c684ad`), que
