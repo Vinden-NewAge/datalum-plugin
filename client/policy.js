@@ -264,12 +264,15 @@ function memoryTarget(folder, name) {
 }
 
 // La escritura que nombra una ruta de memoria. Datalum guarda el nombre convertido
-// (ver slugify); lo que no nombra una memoria sigue siendo de la rama y Datalum lo rechaza.
+// (ver slugify) a partir del último segmento tal cual llega: al escribir no quita `.md`,
+// así que `temas/x.md` se guarda como `x_md`. Lo que no nombra una memoria sigue siendo
+// de la rama y Datalum lo rechaza.
 function memoryWrite(conceptId) {
   const branch = memoryBranch(conceptId);
   if (!branch) return null;
   const doc = memoryDocument(branch);
-  const target = doc ? memoryTarget(doc.folder, slugify(doc.name)) : `ruta:${branch.rest.join('/')}`;
+  const last = branch.rest[branch.rest.length - 1];
+  const target = doc ? memoryTarget(doc.folder, slugify(last)) : `ruta:${branch.rest.join('/')}`;
   return { scope: branch.scope, target };
 }
 

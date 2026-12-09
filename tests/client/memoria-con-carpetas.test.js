@@ -80,6 +80,16 @@ test('un tema escrito por brain_write, por remember y por la forma de antes es e
   assert.equal(op(state, 'remember', Object.assign({ slug: 'proyecto_a' }, AVANCE)).targetKey, temas);
 });
 
+test('brain_write guarda el nombre convertido tal cual llega, también con .md', () => {
+  // Al escribir, Datalum convierte el último segmento sin quitarle `.md`: `x.md` queda
+  // `x_md`. Al leer sí lo quita. El destino de la escritura es el que guarda Datalum.
+  const state = sealed();
+  const conMd = op(state, 'brain_write', write('memoria/temas/proyecto_a.md')).targetKey;
+  assert.equal(conMd, op(state, 'remember', Object.assign({ slug: 'proyecto_a_md' }, AVANCE)).targetKey);
+  assert.notEqual(conMd, op(state, 'remember', Object.assign({ slug: 'proyecto_a' }, AVANCE)).targetKey);
+  assert.equal(op(state, 'brain_write', write('memoria/proyecto_a.md')).targetKey, conMd, 'la forma de antes, igual');
+});
+
 test('el mismo nombre en otra carpeta es otro destino', () => {
   const state = sealed();
   const tema = op(state, 'brain_write', write('memoria/temas/proyecto_a')).targetKey;
