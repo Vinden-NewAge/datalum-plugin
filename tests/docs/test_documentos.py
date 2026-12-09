@@ -525,6 +525,8 @@ class LaVersion451(unittest.TestCase):
         el `concept_id` de cada entrada, que sirven los dos modos."""
         herramientas = json.loads(read("compat/requisitos.json"))["herramientas"]
         self.assertNotIn("mode", herramientas["brain_index"]["usa"])
+        for palabra in ("`mode`", "mode:", '"light"', "'light'", "`light`", "light mode"):
+            self.assertNotIn(palabra, SKILL)
         self.assertIn(flat("copying its `concept_id` as returned"), flat(SKILL))
         self.assertNotIn("ficha", SKILL)
 
