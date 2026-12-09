@@ -516,3 +516,24 @@ test('en un conflicto la negativa y el estado recuperado nombran las dos salidas
   const other = sealed();
   assert.equal(pre(other, 'release_agent', { user_request_quote: 'suéltalo' }).input.selection_context, 'ctx-de-esta-conversacion');
 });
+
+test('en un conflicto o con la selección caducada sólo se abre soltar: lecturas, escrituras y borrados siguen negados', () => {
+  const calls = [
+    ['brain_read', { concept_id: 'agents/ventas/formato' }],
+    ['brain_index', { path: 'agents/ventas' }],
+    ['list_memories', { memory: 'proyecto_a' }],
+    ['run_metric', { metric: 'ventas_netas' }],
+    ['remember', { kind: 'hecho', title: 'Cierre', body_md: 'El cierre cae el 5.', user_request_quote: 'guárdalo' }],
+    ['brain_write', { concept_id: 'memoria/temas/cierre', kind: 'hecho', title: 'Cierre', body_md: 'El cierre cae el 5.', user_request_quote: 'guárdalo' }],
+    ['forget', { memory: 'proyecto_a', user_request_quote: 'olvídalo' }],
+    ['delete_my_memories', { confirm: true, user_request_quote: 'bórralo todo' }],
+  ];
+  for (const code of ['agent_context_conflict', 'agent_not_selected']) {
+    const state = sealed();
+    policy.postToolUseFailure(state, 'run_metric', { metric: 'ventas_netas' }, errorText(code), { now: T0 }, FACTS);
+    for (const [tool, input] of calls) {
+      assert.equal(pre(state, tool, input).decision, 'deny', `${code}: ${tool}`);
+    }
+    assert.equal(pre(state, 'release_agent', { user_request_quote: 'suéltalo' }).decision, 'pass', code);
+  }
+});
