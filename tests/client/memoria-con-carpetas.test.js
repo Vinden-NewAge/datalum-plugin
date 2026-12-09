@@ -160,7 +160,9 @@ test('list_memories con el nombre solo o con temas/ lee el mismo tema', () => {
   for (const memory of ['proyecto_a', 'temas/proyecto_a', ' temas/proyecto_a.md ']) {
     const state = uncertain('remember', Object.assign({ slug: 'proyecto_a' }, AVANCE));
     policy.postToolUse(state, 'list_memories', { memory }, detail('temas'), { now: T0 + 5000 });
-    assert.equal(repeat(state, 'remember', Object.assign({ slug: 'proyecto_a' }, AVANCE)).decision, 'deny', memory);
+    const verdict = repeat(state, 'remember', Object.assign({ slug: 'proyecto_a' }, AVANCE));
+    assert.equal(verdict.decision, 'deny', memory);
+    assert.match(verdict.reason, /already confirmed/, memory);
   }
 });
 
@@ -178,13 +180,13 @@ test('la forma de antes sigue resolviendo mientras producción sirva la memoria 
   const served = detail(undefined);
   delete served.folder;
   policy.postToolUse(state, 'brain_read', { concept_id: 'agents/ventas/memoria/proyecto_a' }, { memory: served }, { now: T0 + 5000 });
-  assert.equal(repeat(state, 'brain_write', write('agents/ventas/memoria/proyecto_a')).decision, 'deny');
+  assert.match(repeat(state, 'brain_write', write('agents/ventas/memoria/proyecto_a')).reason, /already confirmed/);
 });
 
 test('una escritura con la forma de antes se resuelve con la ruta nueva tras el despliegue', () => {
   const state = uncertain('brain_write', write('memoria/proyecto_a'));
   policy.postToolUse(state, 'brain_read', { concept_id: 'memoria/temas/proyecto_a' }, { memory: detail('temas') }, { now: T0 + 5000 });
-  assert.equal(repeat(state, 'brain_write', write('memoria/proyecto_a')).decision, 'deny');
+  assert.match(repeat(state, 'brain_write', write('memoria/proyecto_a')).reason, /already confirmed/);
 });
 
 test('si el tema no existe, no se aplicó: un reintento', () => {
