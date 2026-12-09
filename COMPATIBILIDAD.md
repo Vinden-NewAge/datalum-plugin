@@ -1074,10 +1074,10 @@ declara lo de R12 en vez de lo común a los dos contratos.
 
 ### Cómo se armó el contrato de R12
 
-Con lo mismo que usa el servidor para contestar `tools/list` a una conexión con sesión:
-`buildToolsList` de `supabase/functions/mcp/interfaces/tools.ts`, con un cliente
-autenticado de prueba, y el `initialize` de `mcp-protocol.ts` para las instrucciones. El
-código se sacó con `git archive`, sin tocar el repositorio del servidor, y el resumen lo
+Con lo mismo que usa el servidor para contestar `tools/list` a una conexión con sesión,
+con un cliente autenticado de prueba, y lo que contesta `initialize` para las
+instrucciones. El código se sacó con `git archive`, sin tocar el repositorio del
+servidor, y el resumen lo
 armó `python3 scripts/compat.py resumir`, que usa `scripts/compatlib/contract.py`. La
 sonda no vive en este repositorio porque importa código del servidor.
 
