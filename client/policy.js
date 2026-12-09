@@ -218,7 +218,6 @@ const MEMORY_BRANCHES = new Map([['memoria', 'personal'], ['memoria-compartida',
 const TOPICS = 'temas';
 const MEMORY_FOLDER = /^(temas|encargos\/[a-z0-9][a-z0-9_]{0,79}(\/temas)?)$/;
 const MEMORY_NAME = /^[a-z0-9][a-z0-9_]{0,79}$/;
-const MEMORY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ¿Cae la ruta en una rama de la memoria? Devuelve {scope, personal, rest} o null.
 function memoryBranch(conceptId) {
@@ -230,11 +229,12 @@ function memoryBranch(conceptId) {
   return { scope: MEMORY_BRANCHES.get(parts[at]), personal: parts[at] === 'memoria', rest: parts.slice(at + 1) };
 }
 
-// El documento que nombra la ruta: {id}, {folder, name} o null si no nombra ninguno.
+// El documento que nombra la ruta por su carpeta y su nombre, o null. Un identificador
+// no lleva carpeta ni tiene la forma de un nombre (ver MEMORY_NAME): no se asocia a
+// ninguna escritura.
 function memoryDocument(branch) {
   for (const skip of branch.personal ? [0, 1] : [0]) {
     const parts = branch.rest.slice(skip);
-    if (parts.length === 1 && MEMORY_ID.test(parts[0])) return { id: parts[0] };
     if (parts.length < 2) continue;
     const name = parts[parts.length - 1].replace(/\.md$/, '');
     const folder = parts.slice(0, -1).join('/');
@@ -269,7 +269,7 @@ function memoryWrite(conceptId) {
   const branch = memoryBranch(conceptId);
   if (!branch) return null;
   const doc = memoryDocument(branch);
-  const target = doc && doc.name !== undefined ? memoryTarget(doc.folder, slugify(doc.name)) : `ruta:${branch.rest.join('/')}`;
+  const target = doc ? memoryTarget(doc.folder, slugify(doc.name)) : `ruta:${branch.rest.join('/')}`;
   return { scope: branch.scope, target };
 }
 
@@ -826,7 +826,7 @@ function memoryRead(tool, input) {
     scope = branch.scope;
     doc = memoryDocument(branch);
   }
-  if (!doc || doc.name === undefined || !MEMORY_NAME.test(doc.name)) return null;
+  if (!doc || !MEMORY_NAME.test(doc.name)) return null;
   return { scope, folder: doc.folder, target: memoryTarget(doc.folder, doc.name) };
 }
 

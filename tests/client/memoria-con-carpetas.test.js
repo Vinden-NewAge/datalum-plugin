@@ -167,7 +167,9 @@ test('list_memories con el nombre solo o con temas/ lee el mismo tema', () => {
 test('la ruta con el segmento de la persona lee su tema', () => {
   const state = uncertain('remember', Object.assign({ slug: 'proyecto_a' }, AVANCE));
   policy.postToolUse(state, 'brain_read', { concept_id: 'agents/ventas/memoria/ana/temas/proyecto_a' }, { memory: detail('temas') }, { now: T0 + 5000 });
-  assert.equal(repeat(state, 'remember', Object.assign({ slug: 'proyecto_a' }, AVANCE)).decision, 'deny');
+  const verdict = repeat(state, 'remember', Object.assign({ slug: 'proyecto_a' }, AVANCE));
+  assert.equal(verdict.decision, 'deny');
+  assert.match(verdict.reason, /already confirmed/);
 });
 
 test('la forma de antes sigue resolviendo mientras producción sirva la memoria sin carpetas', () => {
@@ -217,6 +219,7 @@ test('una lectura por identificador o con un nombre que Datalum no busca no resu
   const reads = [
     (s) => policy.postToolUseFailure(s, 'brain_read', { concept_id: `agents/ventas/memoria/${ID}` }, JSON.stringify({ code: 'agent_memory_not_found', category: 'not_found', retryable: false }), { now: T0 + 5000 }, FACTS),
     (s) => policy.postToolUseFailure(s, 'list_memories', { memory: 'Proyecto A' }, JSON.stringify({ code: 'agent_memory_not_found', category: 'not_found', retryable: false }), { now: T0 + 5000 }, FACTS),
+    (s) => policy.postToolUseFailure(s, 'brain_read', { concept_id: 'memoria/temas/Proyecto A' }, JSON.stringify({ code: 'agent_memory_not_found', category: 'not_found', retryable: false }), { now: T0 + 5000 }, FACTS),
   ];
   for (const read of reads) {
     const state = uncertain('remember', Object.assign({ slug: 'proyecto_a' }, AVANCE));
