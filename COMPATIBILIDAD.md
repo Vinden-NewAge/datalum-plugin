@@ -69,15 +69,16 @@ El 9 de diciembre, sobre `main` en la 4.4.3 más seis líneas del registro (`173
 | `/health` de producción, 15:05 UTC | Sirve `d63b50cacc7d`, v2.322.0 |
 | `python3 scripts/check.py` | Pasa (102 herramientas) |
 | `python3 -m unittest discover -s tests -t .` | 236 pruebas, todas pasan |
-| `node --test tests/client/*.test.js` | 172 pruebas, todas pasan: 21 nuevas, 18 de la memoria con carpetas y 3 de la salida del conflicto |
-| Las 21 nuevas con el `client/policy.js` de la 4.4.3 | Fallan 18. Las tres que pasan miden que la forma de antes sigue valiendo y que leer otra carpeta no resuelve nada |
-| 19 mutantes de `client/policy.js`, uno por regla nueva | Los 19 mueren |
+| `node --test tests/client/*.test.js` | 174 pruebas, todas pasan: 23 nuevas, 19 de la memoria con carpetas y 4 de la salida del conflicto |
+| Las 23 nuevas con el `client/policy.js` de la 4.4.3 | Fallan 20. Las tres que pasan miden que la forma de antes sigue valiendo y que leer otra carpeta no resuelve nada |
+| 19 mutantes de `client/policy.js`, uno por regla nueva, y 15 más de una verificación aparte | Mueren todos. En la verificación sobrevivía uno, que dejaba pasar también `remember` y `forget` en un conflicto, hasta sumar la prueba de que sólo se abre soltar |
+| Las rutas de lectura y los nombres de `memory`, cotejados uno a uno con cómo los lee Datalum en v2.324.0 (40 rutas y 16 nombres) | Coinciden todos salvo la forma de antes, `memoria/{nombre}`, que v2.324.0 rechaza y el plugin sigue tomando por un tema para servir con v2.322.0 y v2.323.0. Ese rechazo no resuelve ninguna escritura: la deja incierta |
 | `python3 scripts/package.py` | `dist/datalum-skill.zip`, cuatro archivos |
 
 | Qué | Dónde se prueba |
 |---|---|
-| Las rutas con carpeta, en las dos ramas y con y sin `agents/{slug}/`; el segmento de la persona; la ruta ambigua; la forma de antes; el nombre exacto; la carpeta del detalle | `tests/client/memoria-con-carpetas.test.js` |
-| En conflicto y con la selección caducada pasan `use_agent` y `release_agent`, sin el contexto guardado, y una lectura se niega; la negativa y el estado recuperado nombran las dos salidas | `tests/client/policy.test.js` |
+| Las rutas con carpeta, en las dos ramas y con y sin `agents/{slug}/`; el segmento de la persona; la ruta ambigua; la forma de antes; el nombre exacto; la carpeta del detalle; `brain_write` sobre `{nombre}.md`, que Datalum guarda como `{nombre}_md` | `tests/client/memoria-con-carpetas.test.js` |
+| En conflicto y con la selección caducada pasan `use_agent` y `release_agent`, sin el contexto guardado, y las lecturas, las escrituras de memoria y los borrados se niegan; la negativa y el estado recuperado nombran las dos salidas | `tests/client/policy.test.js` |
 | La versión es la 4.5.0, el CHANGELOG la pone primero y las huellas están leídas | `LaVersion450` en `tests/docs/test_documentos.py` |
 
 Sin comprobar: los contratos de v2.320.0 a v2.324.0 no se armaron, y el registro anota de
