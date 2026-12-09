@@ -72,8 +72,8 @@ class LaSkill(unittest.TestCase):
         # rechazo, también al soltar el agente, y decir lo que el conector no terminó de
         # leer: 301. La 4.4.0 añade el camino del Sites que el procedimiento pide publicar
         # en Datalum: 312. La 4.4.1 dice que la espera de la persona retiene las escrituras
-        # que dependen de su respuesta: 316, y el tope queda justo encima. La 4.4.2 y la
-        # 4.4.3 sólo cambian el número.
+        # que dependen de su respuesta: 316, y el tope queda justo encima. La 4.4.2, la
+        # 4.4.3 y la 4.5.0 sólo cambian el número.
         self.assertLess(len(SKILL.splitlines()), 317, "la Skill dejó de ser corta")
 
     def test_los_entregables_siguen_al_cerebro_del_agente(self):
@@ -412,16 +412,11 @@ class LaVersion443(unittest.TestCase):
     que la Skill nombra y las instrucciones del servidor, con el glosario aprobado; se
     leyeron contra la Skill, que no cambia de conducta: sólo cambia su número."""
 
-    def test_la_version_es_la_4_4_3(self):
-        manifest = json.loads(read(".claude-plugin/plugin.json"))
-        self.assertEqual(manifest["version"], "4.4.3")
-        self.assertIn('version: "4.4.3"', SKILL)
-        self.assertIn("This is version 4.4.3 of the Datalum skill.", SKILL)
-
     def test_el_changelog_pone_la_4_4_3_encima_de_la_4_4_2(self):
         text = read("CHANGELOG.md")
         headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
-        self.assertEqual(headings[:3], ["4.4.3", "4.4.2", "4.4.1"])
+        start = headings.index("4.4.3")
+        self.assertEqual(headings[start:start + 3], ["4.4.3", "4.4.2", "4.4.1"])
         section = flat(text.split("## [4.4.3]", 1)[1].split("\n## [4.4.2]", 1)[0])
         for word in ("v2.319.3", "`eab2b4c684ad`", "`23ceb28ec5d0`", "`6e743e8d638f`", "glosario"):
             self.assertIn(word, section)
@@ -429,12 +424,72 @@ class LaVersion443(unittest.TestCase):
 
     def test_compatibilidad_dice_con_que_se_comprobo(self):
         text = read("COMPATIBILIDAD.md")
-        self.assertTrue(text.split("\n## ", 2)[1].startswith("Versión 4.4.3"))
         section = flat(text.split("## Versión 4.4.3", 1)[1].split("\n## Versión 4.4.2", 1)[0])
         for word in ("`eab2b4c684ad`", "`23ceb28ec5d0`", "`6e743e8d638f`", "`415327bb5ee3`", "preparation_ref", "Sin comprobar"):
             self.assertIn(word, section)
         for name in ("brain_index", "brain_read", "forget", "list_agents", "list_memories", "release_agent", "remember", "use_agent"):
             self.assertIn(f"`{name}`", section)
+
+
+class LaVersion450(unittest.TestCase):
+    """La 4.5.0 cambia los controles del cliente: reconocen la memoria con carpetas de
+    Datalum v2.324.0 sin dejar la forma de antes, y tras un conflicto dejan soltar el
+    agente con la orden de la persona. La Skill no cambia de conducta: sólo su número."""
+
+    OCHO = ("brain_index", "brain_read", "forget", "list_agents", "list_memories", "release_agent", "remember", "use_agent")
+
+    def test_la_version_es_la_4_5_0(self):
+        manifest = json.loads(read(".claude-plugin/plugin.json"))
+        self.assertEqual(manifest["version"], "4.5.0")
+        self.assertIn('version: "4.5.0"', SKILL)
+        self.assertIn("This is version 4.5.0 of the Datalum skill.", SKILL)
+
+    def test_el_changelog_pone_la_4_5_0_encima_de_la_4_4_3(self):
+        text = read("CHANGELOG.md")
+        headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
+        self.assertEqual(headings[:3], ["4.5.0", "4.4.3", "4.4.2"])
+        section = flat(text.split("## [4.5.0]", 1)[1].split("\n## [4.4.3]", 1)[0])
+        for word in ("v2.324.0", "`temas`", "`encargos/{encargo}`", "`encargos/{encargo}/temas`", "`memoria/{nombre}`",
+                     "`memoria/encargos/temas/{nombre}`", "`agent_context_conflict`", "`release_agent`", "`d63b50cacc7d`",
+                     "`6e743e8d638f`", "Sube el número menor"):
+            self.assertIn(word, section)
+        self.assertNotIn("Versión generada por la comprobación automática", section)
+
+    def test_compatibilidad_dice_con_que_se_comprobo(self):
+        text = read("COMPATIBILIDAD.md")
+        self.assertTrue(text.split("\n## ", 2)[1].startswith("Versión 4.5.0"))
+        section = flat(text.split("## Versión 4.5.0", 1)[1].split("\n## Versión 4.4.3", 1)[0])
+        for word in ("`d63b50cacc7d`", "v2.324.0", "`6e743e8d638f`", "Sin comprobar", "`complete_run`", "`brain_write`"):
+            self.assertIn(word, section)
+        for name in self.OCHO:
+            self.assertIn(f"`{name}`", section)
+
+    def test_las_huellas_de_v2_322_0_y_v2_324_0_estan_leidas(self):
+        reviewed = json.loads(read("compat/requisitos.json"))["definiciones_revisadas"]
+        nuevas = {
+            "brain_index": ("5bedd6214e8e", "900262679b96"),
+            "brain_read": ("e1017e5cf0b4", "499286c75f70"),
+            "forget": ("e9b94a273590", "b3ded29d126c"),
+            "list_agents": ("a790cdfc4212",),
+            "list_memories": ("c9ec2472c139", "05bc51beefe7"),
+            "release_agent": ("1a7774803c99",),
+            "remember": ("667c589543d0",),
+            "use_agent": ("3918e7d9f7b9",),
+        }
+        for name, prefixes in nuevas.items():
+            for prefix in prefixes:
+                self.assertTrue(any(h.startswith(prefix) for h in reviewed[name]), f"{name} {prefix}")
+
+    def test_controles_dice_las_carpetas_y_la_salida_del_conflicto(self):
+        text = flat(read("CONTROLES.md"))
+        for phrase in ("`encargos/{encargo}/temas`", "El mismo nombre en dos carpetas son dos memorias",
+                       "`memoria/encargos/temas/{nombre}` es del encargo `temas`", "Deja pasar `use_agent` y, si la persona quiere otro agente, `release_agent` con su orden"):
+            self.assertIn(flat(phrase), text)
+
+    def test_el_codigo_publico_no_nombra_el_interior_del_servidor(self):
+        code = (ROOT / "client/policy.js").read_text(encoding="utf-8")
+        for word in ("supabase", "migraci", "1310", "1320", "carpeta_check"):
+            self.assertNotIn(word, code.lower(), word)
 
 
 class ElSitesPorTramosLoEscribeElAgente(unittest.TestCase):

@@ -4,6 +4,72 @@ Cada versión del plugin de Datalum dice qué cambia para quien usa la Skill, co
 versión del servidor se comprobó y qué hay que hacer para recibirla. La más reciente va
 primero.
 
+## [4.5.0] - 2026-12-09
+
+Frente a la 4.4.3 cambian los controles del cliente. La Skill no cambia de conducta: sólo
+cambia su número. Datalum v2.324.0 guarda cada memoria en una carpeta, y los controles
+reconocen sus rutas sin dejar de reconocer las de antes, así que la versión sirve con el
+servidor que producción tiene hoy y con v2.324.0. Además, tras un conflicto entre
+conversaciones, la persona puede soltar el agente y elegir el que pidió. Sube el número
+menor.
+
+### Cambiado
+
+- La memoria con carpetas. Desde Datalum v2.324.0 cada memoria vive en `temas`,
+  `encargos/{encargo}` o `encargos/{encargo}/temas`, dentro de la rama personal
+  (`memoria`) o de la compartida (`memoria-compartida`), con `agents/{slug}/` delante o sin
+  él. La 4.4.3 sólo reconocía `memoria/{nombre}`. Con el servidor nuevo tomaba un
+  `brain_write` sobre `memoria/temas/{nombre}` por la propuesta de un agente nuevo, así que
+  no le preguntaba a la persona antes de proponer una memoria compartida, y no asociaba la
+  lectura de una memoria con carpeta a su escritura: una escritura incierta no se podía
+  comprobar. Ahora los controles leen esas rutas, y `memory` en `list_memories` y `forget`
+  con `{carpeta}/{nombre}` o con el nombre solo, que es un tema.
+- El mismo nombre en dos carpetas son dos memorias, y para los controles dos destinos.
+  `memoria/encargos/temas/{nombre}` es del encargo `temas`, como la lee Datalum.
+- La forma de antes, `memoria/{nombre}`, sigue reconocida como un tema. Con el servidor
+  sin carpetas todo funciona como en la 4.4.3, y una escritura hecha antes del despliegue
+  se comprueba con una lectura hecha después.
+- Una lectura comprueba una escritura de memoria sólo si nombra la memoria con el nombre
+  exacto que Datalum busca. La 4.4.3 convertía un nombre con mayúsculas o espacios antes de
+  compararlo, pero Datalum no lo convierte al leer: esa lectura no probaba nada.
+- Si el detalle de una memoria dice su carpeta y no es la que se pidió, la lectura es de
+  otro destino y no resuelve la escritura.
+- La salida de un conflicto. Con `agent_context_conflict`, y con la selección caducada, el
+  control sólo dejaba pasar `use_agent`. Si Datalum contestaba que la conexión tenía otro
+  agente puesto y pedía soltarlo, el control negaba `release_agent` y la persona se quedaba
+  sin salida. Ahora `release_agent` pasa con la orden de la persona y sale sin el contexto
+  guardado, como `use_agent`. Lo demás sigue negado, también las lecturas, porque correrían
+  bajo el agente de la otra conversación. La negativa del control y el estado que se
+  recupera tras una compactación nombran las dos salidas.
+- Soltar así suelta el agente que tiene puesto la conexión, que es el de la otra
+  conversación: esa conversación tendrá que volver a elegir el suyo. En Codex soltar cuesta
+  una llamada más, porque el control no puede quitar el contexto y le pide al modelo que
+  repita la llamada sin él.
+
+### Servidor
+
+- Producción servía Datalum v2.322.0, commit `d63b50cacc7d`, a las 15:05 UTC del 9 de
+  diciembre según su `/health`, y v2.323.0, commit `dcb6c248a6`, desde las 16:15 UTC. Ni
+  una ni otra cambian lo que el plugin usa. v2.324.0 llega en la misma liberación que esta
+  versión.
+- Las ocho herramientas que la Skill nombra cambian de definición en v2.322.0: la
+  descripción de `run_id` dice que la ejecución abierta que operó o que espera a la persona
+  se cierra antes con `complete_run` o `cancel_run`. En v2.324.0 `brain_index`,
+  `brain_read`, `forget` y `list_memories` dicen cómo se nombra una memoria con su carpeta,
+  y `list_memories` admite el tipo `documento` en `kind`. Ningún nombre de argumento ni
+  obligatorio cambia. Se leyeron contra la Skill y no la contradicen. Sus huellas quedan
+  leídas en `compat/requisitos.json`.
+- En v2.324.0 cambian también `brain_write`, que exige `memoria/temas/{nombre}` para una
+  memoria, y `complete_run`, que dice cuándo se acepta `completed` con un workflow. La
+  Skill no nombra ninguna de las dos ni dice nada que eso contradiga.
+- Las instrucciones del servidor no cambian: siguen en `6e743e8d638f`.
+- El detalle está en `COMPATIBILIDAD.md`.
+
+### Para recibirla
+
+Lo de siempre, según la aplicación: `ACTUALIZAR.md`. Los controles corren en Claude Code y
+en Codex; en el chat de Claude y en ChatGPT no corren, y ahí no cambia nada.
+
 ## [4.4.3] - 2026-12-07
 
 Frente a la 4.4.2 la Skill no cambia de conducta: sólo cambia su número. Pone el plugin al

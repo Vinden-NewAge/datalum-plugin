@@ -20,8 +20,8 @@ como hook. «Datalum» es lo que el servidor hace hoy, leído de su contrato en 
 | La elección de agente es de la persona | Copia sus palabras; con un solo agente, las del mensaje con que pidió el trabajo. Pregunta con opciones si la aplicación lo permite | Exige evidencia de consentimiento (ver «Qué cuenta como consentimiento»). Sin ella, la aplicación le pregunta a la persona | Exige una cita no vacía. No mira su contenido |
 | Lo pegado, un documento o lo que devuelve una herramienta no eligen agente | Lo trata como dato | No cuentan como elección de la persona | Nada |
 | Cada llamada corre en el agente de su conversación | Manda `selection_context` | Lo añade si falta y lo corrige si es de otra conversación | Resuelve por el argumento o por la sesión de transporte |
-| Un conflicto entre conversaciones no se salta | Pregunta a la persona | Niega las llamadas de contenido hasta volver a elegir | Rechaza con `agent_context_conflict` |
-| Si la selección caduca, se vuelve al mismo agente | Vuelve a elegir el mismo, con palabras de la persona | Niega las llamadas de contenido hasta volver a elegir | Rechaza con `agent_not_selected` |
+| Un conflicto entre conversaciones no se salta | Pregunta a la persona | Niega las llamadas de contenido hasta volver a elegir. Deja pasar `use_agent` y, si la persona quiere otro agente, `release_agent` con su orden; los dos salen sin el contexto guardado | Rechaza con `agent_context_conflict` |
+| Si la selección caduca, se vuelve al mismo agente | Vuelve a elegir el mismo, con palabras de la persona | Niega las llamadas de contenido hasta volver a elegir. Deja pasar `use_agent` y `release_agent`, sin el contexto guardado | Rechaza con `agent_not_selected` |
 | No se pasa a una versión nueva del agente sin pedirlo | Avisa y sigue con la elegida | Volver a elegir el agente con una versión nueva a la vista se lo pregunta la aplicación a la persona | Volver a elegir toma la última versión |
 | No se mezclan lecturas de dos versiones | Vuelve a abrir lo que necesita | Olvida lo leído cuando cambia la versión y lo dice | Sirve siempre la versión elegida |
 | Herramienta retirada para el agente | No la llama | Niega la llamada | Contesta que no existe |
@@ -106,12 +106,23 @@ texto de la memoria no se toca.
 | Estaba escrita y la relectura falló | Sigue escrita | Que está guardada y falta comprobar que se recupera |
 
 Una escritura incierta sólo la resuelve una lectura posterior y completa del mismo
-destino: el mismo agente, el mismo ámbito y el mismo nombre de memoria, pedida por ese
-nombre. Cómo leerla lo dice el cerebro del agente: el cliente reconoce `brain_read` por la
-ruta de la memoria y `list_memories` con `memory`, y sus avisos no imponen ninguna de las
-dos. Una lectura por id no se puede asociar a la escritura y la deja incierta. Consultar
+destino: el mismo agente, el mismo ámbito, la misma carpeta y el mismo nombre de memoria,
+pedida por ese nombre. Cómo leerla lo dice el cerebro del agente: el cliente reconoce
+`brain_read` por la ruta de la memoria y `list_memories` con `memory`, y sus avisos no
+imponen ninguna de las dos. Una lectura por id no se puede asociar a la escritura y la deja
+incierta. Consultar
 otra memoria, el índice o un documento del cerebro no es comprobar el resultado, aunque
 muestren el mismo texto.
+
+Desde Datalum v2.324.0 cada memoria vive en una carpeta de su rama: `temas`,
+`encargos/{encargo}` o `encargos/{encargo}/temas`. La ruta es
+`agents/{slug}/memoria/{carpeta}/{nombre}` o `agents/{slug}/memoria-compartida/{carpeta}/{nombre}`,
+con o sin `agents/{slug}/` delante, y en `memory` va `{carpeta}/{nombre}` o el nombre solo,
+que es un tema. El mismo nombre en dos carpetas son dos memorias, y para el cliente dos
+destinos. `memoria/encargos/temas/{nombre}` es del encargo `temas`, como la lee Datalum. La
+forma de antes de las carpetas, `memoria/{nombre}`, es un tema: así una escritura de antes
+del despliegue se comprueba con una lectura de después. Una lectura que no nombra la
+memoria con el nombre exacto que Datalum busca no comprueba nada.
 
 El cliente lee la memoria como la sirve Datalum: el archivo va dentro de un marco, con
 cada línea prefijada con «| »; por la ruta del cerebro llega anidado; y «no existe»
@@ -215,7 +226,7 @@ el cliente, donde puede, o lo deja escrito como límite.
 | Hueco | Qué pasa hoy | Propuesta |
 |---|---|---|
 | Sólo `use_agent` dice bajo qué agente corrió una llamada | Si una llamada corre con el agente de otra conversación, la respuesta no lo delata | Que cada respuesta nombre el agente y la versión con que se sirvió |
-| El texto de `agent_context_conflict` manda quitar el contexto y repetir | Seguirlo puede correr la llamada con el agente de otra conversación | Que el rechazo mande volver a elegir |
+| El texto de `agent_context_conflict` manda quitar el contexto y repetir | Seguirlo puede correr la llamada con el agente de otra conversación. El cliente niega esa repetición y deja las dos salidas: volver a elegir con `use_agent` o, si la persona quiere otro agente, soltar con `release_agent`. Soltar sin el contexto suelta el agente que tiene puesto la conexión, que es el de la otra conversación: esa conversación tendrá que volver a elegir el suyo. Con la selección caducada pasa lo mismo aunque nadie haya visto un conflicto. En Codex soltar cuesta una llamada más: el cliente no puede quitar el contexto y le pide al modelo repetirla sin él | Que el rechazo mande volver a elegir o soltar |
 | La cita de la elección y la orden de cada escritura se exigen y no prueban nada | Desde v2.256.0 Datalum guarda la orden con el cambio y la enseña en Observabilidad, pero una cita auténtica no prueba consentimiento, y el servidor no puede saber si la persona aprobó | Que la elección y los borrados se confirmen en el panel o con un mecanismo del cliente que el servidor pueda verificar |
 | Volver a elegir tras una caducidad toma la última versión | Recuperar una sesión puede cambiar de versión sin que nadie lo pida | Permitir volver a elegir conservando la versión |
 | La memoria no tiene clave de idempotencia ni recuperación definida ante un tiempo agotado | Repetir una escritura deja una versión invalidada de más | Una clave de idempotencia en `remember` |
