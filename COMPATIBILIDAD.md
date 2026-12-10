@@ -4,6 +4,74 @@ Qué versión del plugin se comprobó contra qué, y cómo. «Comprobado» quier
 algo se ejecutó y dio ese resultado. Lo que sólo consta en la documentación de un
 producto se marca «Sin comprobar».
 
+## Versión 4.5.1
+
+Preparada el 9 de diciembre de 2026 para Datalum v2.325.0, que sale en la misma liberación.
+Producción sirve ese día v2.324.1 (commit `1347a153ddec`) según su `/health` de las 21:29
+UTC. La Skill sólo cambia su número. Los controles del cliente y la lista derivada del
+contrato son los de la 4.5.0. Cambia `compat/requisitos.json`: la huella nueva de
+`brain_index` queda leída. Con la 4.5.0, v2.325.0 pide revisión por esa definición y el
+plugin no publica.
+
+### v2.325.0
+
+Los contratos se armaron del código de cada versión con el mismo método que el de la
+4.4.3: v2.324.1 de su etiqueta y v2.325.0 del commit `68d957da68` de su tren, antes de la
+etiqueta. Las instrucciones no cambian entre las dos y se tomaron de
+`compat/instrucciones/6e743e8d638f.txt`. Las huellas de las ocho definiciones calculadas
+así son las que declara la prueba del servidor que fija lo que el plugin revisa.
+
+| Versión | Commit | Contrato, herramientas | Instrucciones | Usadas que cambian | Con la 4.5.0 | Con la 4.5.1 |
+|---|---|---|---|---|---|---|
+| v2.324.1 | `1347a153ddec` | `05bd5bdf03b0`, 102 | `6e743e8d638f` | Ninguna | compatible | compatible |
+| v2.325.0 | Sin etiqueta al preparar esta versión | `afebf066d172`, 102 | `6e743e8d638f` | `brain_index`, sólo de texto | revision | compatible |
+
+Frente a v2.324.1 cambian tres definiciones: `brain_index`, `brain_manifest` y
+`brain_import`. No entra ni sale ninguna herramienta, y ningún nombre de argumento ni
+obligatorio cambia. Con la 4.5.1 una vuelta atrás de v2.325.0 a v2.324.1 tampoco pide
+revisión ni cambia lo derivado.
+
+| Herramienta | v2.324.0 y v2.324.1 | v2.325.0 | ¿Contradice a la Skill? |
+|---|---|---|---|
+| `brain_index` | `900262679b96` | `caef14de5b00`: con `mode` `full`, por omisión, cada entrada lleva su `concept_id`, título, descripción, enlace y `ficha`, el frontmatter completo del documento. Con `light`, sólo `concept_id`, `document_id` si el documento lo tiene, título y descripción; el frontmatter se lee con `brain_read`. Sigue la frase de v2.324.0 sobre las carpetas de la memoria. «No devuelve cuerpos ni hay forma de pedir el paquete completo» pasa a «No devuelve cuerpos ni el paquete completo», porque `brain_manifest` nombra `export_brain` en `served_by` cuando el agente lo tiene | No. La Skill no manda `mode`, así que recibe el índice completo, que no cambia, y de cada entrada sólo copia el `concept_id`, que está en los dos modos. Tampoco nombra `export_brain` ni dice que el paquete no se pueda pedir: pide abrir lo que necesita la petición y no el cerebro entero |
+| `brain_read`, `forget`, `list_agents`, `list_memories`, `release_agent`, `remember`, `use_agent` | Las de la 4.5.0 | Igual | No |
+
+| Qué más cambió | Cómo | ¿Pide cambiar la Skill o `compat/requisitos.json`? |
+|---|---|---|
+| `brain_manifest` | `d346cfe9a105` pasa a `879b18282b7b`. `chars` es lo que pesa el paquete completo y `response_chars` lo que mide la respuesta, que antes iba en `chars`. `served_by` nombra las herramientas con las que se lee el paquete | No. La Skill no lo nombra y el plugin no revisa su definición: el cambio sale `compatible` |
+| `brain_import` | `76394a12c832` pasa a `9dab7bea5c70`. Acepta paquetes de la versión 0.3 del formato escritos por otros sistemas y devuelve de cada concepto `trust_tier`, `stale_after` y `superseded_by`. El contrato de su respuesta pasa a 1.1.0 | No. Igual que `brain_manifest` |
+| El índice ligero | En `brain_index` y `mode` `light` las entradas pierden el enlace y la `ficha`. Con el manifiesto, el contrato de las respuestas del paquete pasa a 2.0.0 | No. Los dobles de las evaluaciones no llevan `brain_manifest`, `brain_import` ni una entrada con `ficha` o enlace: los de `brain_index` traen `concept_id`, título y `desc`, lo que sirven los dos modos. Sirven igual con v2.324.1 y con v2.325.0 |
+| Las instrucciones del servidor | No cambian: `6e743e8d638f` | No |
+
+`compat/requisitos.json` suma a `definiciones_revisadas` la huella `caef14de5b00` de
+`brain_index` y conserva la de v2.324.0, para que el plugin sirva con las dos mientras
+producción pasa de una a otra.
+
+### Qué se ejecutó
+
+El 9 de diciembre, sobre `main` en la 4.5.0 más dos líneas del registro (`2e334ce`):
+
+| Qué | Resultado |
+|---|---|
+| `/health` de producción y de QA, 21:29 UTC | Los dos sirven `1347a153ddec`, v2.324.1 |
+| Las huellas de las 102 definiciones, calculadas como `tool_hash` sobre lo que arma el código de v2.324.1 y de v2.325.0 para una conexión con sesión | Cambian tres: `brain_import`, `brain_index` y `brain_manifest`. Las de las ocho coinciden con las que declara la prueba del servidor |
+| `compare` de `scripts/compatlib/contract.py` con los requisitos de la 4.5.0 | v2.324.1 sale `compatible`; v2.325.0, `revision` por la definición de `brain_index` |
+| El mismo cotejo con los requisitos de la 4.5.1 | v2.325.0 sale `compatible`, y la vuelta a v2.324.1 también. `client/contract-facts.json` no cambia con ninguna de las dos |
+| Evaluaciones con modelo (`claude plugin eval`) | No corrieron: el CLI de la máquina no tenía sesión |
+| `python3 scripts/check.py` | Pasa (102 herramientas) |
+| `python3 -m unittest discover -s tests -t .` | 241 pruebas, todas pasan: 6 nuevas de la 4.5.1, y una de la 4.5.0 que fijaba su número sale |
+| `node --test tests/client/*.test.js` | 174 pruebas, todas pasan. Los controles no cambian |
+| `python3 scripts/package.py` | `dist/datalum-skill.zip`, cuatro archivos |
+
+| Qué | Dónde se prueba |
+|---|---|
+| La versión es la 4.5.1, el CHANGELOG la pone primero, la huella de `brain_index` de v2.325.0 está leída sin quitar la de v2.324.0 y los dobles de `brain_index` no traen nada que sólo sirva el modo completo | `LaVersion451` en `tests/docs/test_documentos.py` |
+
+Sin comprobar: el catálogo que sirve v2.325.0 desplegado, porque al preparar esta versión
+no estaba en QA ni en producción; el contrato sale del código del tren y su commit no es el
+de la etiqueta. Los contratos no se guardan en `compat/contratos/`. Las evaluaciones con
+modelo no se corrieron: la Skill no cambia de conducta.
+
 ## Versión 4.5.0
 
 Preparada el 9 de diciembre de 2026. Producción sirve ese día Datalum v2.322.0 (commit

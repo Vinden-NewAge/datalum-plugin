@@ -4,6 +4,48 @@ Cada versión del plugin de Datalum dice qué cambia para quien usa la Skill, co
 versión del servidor se comprobó y qué hay que hacer para recibirla. La más reciente va
 primero.
 
+## [4.5.1] - 2026-12-09
+
+Frente a la 4.5.0 la Skill no cambia de conducta: sólo cambia su número. Pone el plugin al
+día con Datalum v2.325.0, que sale en la misma liberación, y sigue sirviendo con v2.324.1,
+la que producción tiene hoy. La definición de `brain_index` cambia y se leyó contra la
+Skill: no la contradice. Sube el número de parche.
+
+### Cambiado
+
+- Nada de lo que llega a una instalación cambia fuera del número. Los controles del
+  cliente y `client/contract-facts.json` son los de la 4.5.0.
+
+### Servidor
+
+- En v2.325.0 la descripción de `brain_index` dice qué sirve cada modo. Con `mode` `full`,
+  por omisión, cada entrada lleva su `concept_id`, título, descripción, enlace y `ficha`.
+  Con `light`, sólo `concept_id`, `document_id` si el documento lo tiene, título y
+  descripción, y el resto se lee con `brain_read`. Conserva la frase de v2.324.0 sobre las
+  carpetas de la memoria. «No devuelve cuerpos ni hay forma de pedir el paquete completo»
+  pasa a «No devuelve cuerpos ni el paquete completo», porque `brain_manifest` nombra
+  `export_brain` en `served_by` cuando el agente lo tiene. La Skill no manda `mode`, recibe
+  el índice completo, que no cambia, y de cada entrada sólo copia el `concept_id`; tampoco
+  nombra `export_brain`. La huella pasa de `900262679b96` a `caef14de5b00` y queda leída en
+  `compat/requisitos.json` junto a la anterior. Sin ella, v2.325.0 pide revisión y el
+  plugin no publica.
+- Cambian también `brain_manifest`, que da en `chars` lo que pesa el paquete completo y en
+  `response_chars` lo que mide la respuesta, y `brain_import`, que acepta paquetes de la
+  versión 0.3 del formato y devuelve `trust_tier`, `stale_after` y `superseded_by` de cada
+  concepto. La Skill no nombra ninguna de las dos y el plugin no revisa sus definiciones.
+- Ningún nombre de argumento ni obligatorio cambia, no entra ni sale ninguna herramienta y
+  las instrucciones del servidor siguen en `6e743e8d638f`.
+- Producción servía v2.324.1, commit `1347a153ddec`, a las 21:29 UTC del 9 de diciembre
+  según su `/health`. Con esta versión, v2.325.0 y la vuelta atrás a v2.324.1 salen
+  `compatible`.
+- El detalle está en `COMPATIBILIDAD.md`.
+
+### Para recibirla
+
+Lo de siempre, según la aplicación: `ACTUALIZAR.md`. Quien usa la 4.5.0 puede seguir con
+ella: la Skill y los controles son los mismos. La versión nueva hace falta para que la
+comprobación de cada despliegue cierre v2.325.0 sin pedir revisión.
+
 ## [4.5.0] - 2026-12-09
 
 Frente a la 4.4.3 cambian los controles del cliente. La Skill no cambia de conducta: sólo
