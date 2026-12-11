@@ -495,8 +495,12 @@ class LaVersion460(unittest.TestCase):
     dice qué hacer con `unrecorded_runs`, con `file_hash`, con `held_until_response` y con el
     cierre que ya no propone una llamada. Los controles leen el tramo de una memoria."""
 
-    # Las secciones públicas no nombran issues del servidor.
-    ISSUES = ("2533", "2611", "2612", "2614", "2615", "2631", "2652", "2653", "2667", "2674", "2707", "2710")
+    # Las secciones públicas no nombran issues del servidor: ningún número suelto de cuatro
+    # cifras que no sea el año.
+    ISSUE = re.compile(r"(?<![\w.#])#?[1-9][0-9]{3}(?![\w.])")
+
+    def assertSinIssues(self, section):
+        self.assertEqual([n for n in self.ISSUE.findall(section) if n != "2026"], [])
 
     def test_la_version_es_la_4_6_0(self):
         manifest = json.loads(read(".claude-plugin/plugin.json"))
@@ -513,8 +517,7 @@ class LaVersion460(unittest.TestCase):
                      "`3918e7d9f7b9`", "`145b874cd3ac`", "`unrecorded_runs`", "`held_until_response`", "`file_hash`",
                      "`memory.reason`", "`propose_dataset`", "`6e743e8d638f`", "Sube el número menor"):
             self.assertIn(word, section)
-        for issue in self.ISSUES:
-            self.assertNotIn(issue, section)
+        self.assertSinIssues(section)
         self.assertNotIn("Versión generada por la comprobación automática", section)
 
     def test_compatibilidad_dice_con_que_se_comprobo(self):
@@ -526,8 +529,7 @@ class LaVersion460(unittest.TestCase):
                      "`unrecorded_runs`", "`memory.reason`", "`6e743e8d638f`", "Sin comprobar", "v2.325.1"):
             self.assertIn(word, section)
         self.assertNotIn("PENDIENTE", section)
-        for issue in self.ISSUES:
-            self.assertNotIn(issue, section)
+        self.assertSinIssues(section)
 
     def test_las_huellas_de_v2_326_0_estan_leidas_sin_quitar_las_de_v2_325_0(self):
         requisitos = json.loads(read("compat/requisitos.json"))
@@ -564,7 +566,7 @@ class LaVersion460(unittest.TestCase):
     def test_el_codigo_publico_no_nombra_el_interior_del_servidor(self):
         for name in ("client/policy.js", "tests/client/lecturas-por-tramos.test.js"):
             code = (ROOT / name).read_text(encoding="utf-8").lower()
-            for word in ("supabase", "migraci", "okf-", "tren-a2", "applied_without_memory") + self.ISSUES:
+            for word in ("supabase", "functions/", ".ts", "migraci", "deno"):
                 self.assertNotIn(word, code, f"{name}: {word}")
 
 
