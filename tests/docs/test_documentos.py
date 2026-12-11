@@ -73,8 +73,11 @@ class LaSkill(unittest.TestCase):
         # leer: 301. La 4.4.0 añade el camino del Sites que el procedimiento pide publicar
         # en Datalum: 312. La 4.4.1 dice que la espera de la persona retiene las escrituras
         # que dependen de su respuesta: 316, y el tope queda justo encima. La 4.4.2, la
-        # 4.4.3, la 4.5.0 y la 4.5.1 sólo cambian el número.
-        self.assertLess(len(SKILL.splitlines()), 317, "la Skill dejó de ser corta")
+        # 4.4.3, la 4.5.0 y la 4.5.1 sólo cambian el número. La 4.6.0 dice qué hacer con
+        # lo que trae v2.326.0: el trabajo con cambios que la memoria no recoge, al elegir y
+        # al soltar el agente, la huella del archivo al seguir una lectura por tramos y las
+        # escrituras que nombra `held_until_response`: 325.
+        self.assertLess(len(SKILL.splitlines()), 326, "la Skill dejó de ser corta")
 
     def test_los_entregables_siguen_al_cerebro_del_agente(self):
         self.assertIn(flat("Deliverables follow the brain too"), flat(SKILL))

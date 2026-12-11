@@ -112,7 +112,9 @@ When `use_agent` answers, tell the person which agent and version is active, as
 One conversation works with one agent. Changing agents is the person's decision: call
 `release_agent` with the words where they asked for it, then `use_agent` with the new
 agent and their new words. If Datalum asks to close the open work before releasing, make
-the call it proposes, then release.
+the call it proposes, then release. If it proposes none because that work applied changes
+that memory does not record, ask the person whether to save them to memory or to close
+without saving, and close it the way Datalum says with their answer.
 
 ## Loading the agent's brain
 
@@ -127,6 +129,9 @@ Do this before any work specific to the agent.
    tables did not finish, what was not read is missing: tell the person when the request
    depends on it. If the response carries `aviso_del_modelo`, the agent recommends a more
    capable kind of model: if yours has less capacity, tell the person before you start.
+   If it carries `unrecorded_runs`, earlier work of this person with this agent applied
+   changes that memory does not record: before you continue, check the state that work
+   left, tell the person, and save it to memory the way the brain says once they agree.
 2. If the response carries `fuera_de_la_respuesta`, something did not fit; its `aviso`
    says what and where. Before your first action, open each piece listed in
    `leelo_antes_de_actuar` with `brain_read`, its `concept_id` and `unit: "arranque"`,
@@ -141,7 +146,9 @@ Do this before any work specific to the agent.
    covers the request with `brain_read`, copying its `concept_id` as returned. Open the
    documents it refers to when the task needs them.
 4. Read every document you rely on to the end. `brain_read` cuts long documents: while
-   the response carries `next_offset`, call again with that `offset`. Asking for
+   the response carries `next_offset`, call again with that `offset` and, when the
+   response gives one, its `file_hash`. If Datalum answers that the file changed since
+   the first part, read it again from the start and discard the earlier parts. Asking for
    `max_bytes: 32768` reads most documents in one call. `brain_index` and
    `list_memories` continue the same way with `next_cursor`. A reading that still has a
    continuation is partial. Do not act on it or present it as complete.
@@ -192,7 +199,9 @@ it allows (`allowed_tools`); use only those. A call outside the step does not ru
 `tool_not_in_state` names the valid tools and, if one call fixes it, gives `next_call`.
 Make that call or a valid one, never an earlier step or another route. A step can wait
 for the person's answer: ask, and do not write for the steps that depend on it until they
-reply. If Datalum refuses such a write because the run waits for the person, its
+reply. The step names those writes in `held_until_response`, each with the waits it
+crosses: they stay in `allowed_tools`, but none runs until the person has answered every
+wait it names. If Datalum refuses such a write because the run waits for the person, its
 `next_call` declares that they answered: make it only after their reply, then the write.
 Tool names, arguments and limits come from each tool's description and input schema as
 the connector serves them now. Copy argument names from the schema, exactly as written:
