@@ -73,8 +73,11 @@ class LaSkill(unittest.TestCase):
         # leer: 301. La 4.4.0 añade el camino del Sites que el procedimiento pide publicar
         # en Datalum: 312. La 4.4.1 dice que la espera de la persona retiene las escrituras
         # que dependen de su respuesta: 316, y el tope queda justo encima. La 4.4.2, la
-        # 4.4.3, la 4.5.0 y la 4.5.1 sólo cambian el número.
-        self.assertLess(len(SKILL.splitlines()), 317, "la Skill dejó de ser corta")
+        # 4.4.3, la 4.5.0 y la 4.5.1 sólo cambian el número. La 4.6.0 dice qué hacer con
+        # lo que trae v2.326.0: el trabajo con cambios que la memoria no recoge, al elegir y
+        # al soltar el agente, la huella del archivo al seguir una lectura por tramos y las
+        # escrituras que nombra `held_until_response`: 325.
+        self.assertLess(len(SKILL.splitlines()), 326, "la Skill dejó de ser corta")
 
     def test_los_entregables_siguen_al_cerebro_del_agente(self):
         self.assertIn(flat("Deliverables follow the brain too"), flat(SKILL))
@@ -486,21 +489,98 @@ class LaVersion450(unittest.TestCase):
             self.assertNotIn(word, code.lower(), word)
 
 
+class LaVersion460(unittest.TestCase):
+    """La 4.6.0 pone el plugin al día con Datalum v2.326.0 sin dejar v2.325.0 ni v2.325.1:
+    las definiciones de `brain_read` y `use_agent` cambian y se leyeron contra la Skill, que
+    dice qué hacer con `unrecorded_runs`, con `file_hash`, con `held_until_response` y con el
+    cierre que ya no propone una llamada. Los controles leen el tramo de una memoria."""
+
+    # Las secciones públicas no nombran issues del servidor: ningún número suelto de cuatro
+    # cifras que no sea el año.
+    ISSUE = re.compile(r"(?<![\w.#])#?[1-9][0-9]{3}(?![\w.])")
+
+    def assertSinIssues(self, section):
+        self.assertEqual([n for n in self.ISSUE.findall(section) if n != "2026"], [])
+
+    def test_la_version_es_la_4_6_0(self):
+        manifest = json.loads(read(".claude-plugin/plugin.json"))
+        self.assertEqual(manifest["version"], "4.6.0")
+        self.assertIn('version: "4.6.0"', SKILL)
+        self.assertIn("This is version 4.6.0 of the Datalum skill.", SKILL)
+
+    def test_el_changelog_pone_la_4_6_0_encima_de_la_4_5_1(self):
+        text = read("CHANGELOG.md")
+        headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
+        self.assertEqual(headings[:3], ["4.6.0", "4.5.1", "4.5.0"])
+        section = flat(text.split("## [4.6.0]", 1)[1].split("\n## [4.5.1]", 1)[0])
+        for word in ("v2.326.0", "v2.325.1", "v2.325.0", "`fd99f3c55c70`", "`499286c75f70`", "`0ed91368a5e5`",
+                     "`3918e7d9f7b9`", "`145b874cd3ac`", "`unrecorded_runs`", "`held_until_response`", "`file_hash`",
+                     "`memory.reason`", "`propose_dataset`", "`6e743e8d638f`", "Sube el número menor"):
+            self.assertIn(word, section)
+        self.assertSinIssues(section)
+        self.assertNotIn("Versión generada por la comprobación automática", section)
+
+    def test_compatibilidad_dice_con_que_se_comprobo(self):
+        text = read("COMPATIBILIDAD.md")
+        self.assertTrue(text.split("\n## ", 2)[1].startswith("Versión 4.6.0"))
+        section = flat(text.split("## Versión 4.6.0", 1)[1].split("\n## Versión 4.5.1", 1)[0])
+        for word in ("`fd99f3c55c70`", "`3de5bd715a`", "`dd6ce6cffd`", "`afebf066d172`", "`5722727163a9`",
+                     "`a3fa72017ff5`", "`d1a4b31a20ee`", "`0ed91368a5e5`", "`145b874cd3ac`", "`held_until_response`",
+                     "`unrecorded_runs`", "`memory.reason`", "`6e743e8d638f`", "Sin comprobar", "v2.325.1"):
+            self.assertIn(word, section)
+        self.assertNotIn("PENDIENTE", section)
+        self.assertSinIssues(section)
+
+    def test_las_huellas_de_v2_326_0_estan_leidas_sin_quitar_las_de_v2_325_0(self):
+        requisitos = json.loads(read("compat/requisitos.json"))
+        reviewed = requisitos["definiciones_revisadas"]
+        self.assertIn("0ed91368a5e565750a0a9cea8ed3c4859f2732037bb7c0d6db1240e482c49cd0", reviewed["brain_read"])
+        self.assertIn("499286c75f707862fc49ce4420552403a9794a7683de7a310dc3e9d9bfdf9514", reviewed["brain_read"])
+        self.assertIn("145b874cd3acc69bd9ced913714d8b0d59cd07191d85e895a8154f5b593271c9", reviewed["use_agent"])
+        self.assertIn("3918e7d9f7b93035552df9b7e13f7da440c6c2509b063c99fd11a53eb7ba46b0", reviewed["use_agent"])
+        # v2.325.1 no acepta `file_hash`: con él en `usa`, el cotejo diría incompatible.
+        self.assertNotIn("file_hash", requisitos["herramientas"]["brain_read"]["usa"])
+
+    def test_la_skill_dice_lo_nuevo_de_v2_326_0(self):
+        text = flat(SKILL)
+        for phrase in (
+            "If it carries `unrecorded_runs`",
+            "save it to memory the way the brain says once they agree",
+            "when the\n   response gives one, its `file_hash`",
+            "read it again from the start and discard the earlier parts",
+            "The step names those writes in `held_until_response`",
+            "none runs until the person has answered every\nwait it names",
+            "ask the person whether to save them to memory or to close\nwithout saving",
+        ):
+            self.assertIn(flat(phrase), text)
+        # Sigue sin nombrar las herramientas del cierre: las propone Datalum.
+        for name in ("`complete_run`", "`cancel_run`", "`run_workflow`", "memory.reason"):
+            self.assertNotIn(name, SKILL)
+
+    def test_controles_dice_el_tramo_de_una_memoria_y_la_huella(self):
+        text = flat(read("CONTROLES.md"))
+        for phrase in ("va al lado del detalle y no dentro", "Un tramo no es la memoria entera",
+                       "Está cortada o es un tramo", "la huella del archivo (`file_hash`)",
+                       "Si la memoria\nsigue, el cliente avisa al modelo con la continuación"):
+            self.assertIn(flat(phrase), text)
+
+    def test_el_codigo_publico_no_nombra_el_interior_del_servidor(self):
+        for name in ("client/policy.js", "tests/client/lecturas-por-tramos.test.js"):
+            code = (ROOT / name).read_text(encoding="utf-8").lower()
+            for word in ("supabase", "functions/", ".ts", "migraci", "deno"):
+                self.assertNotIn(word, code, f"{name}: {word}")
+
+
 class LaVersion451(unittest.TestCase):
     """La 4.5.1 pone el plugin al día con Datalum v2.325.0 sin dejar v2.324.1: la definición
     de `brain_index` dice qué sirve cada modo y se leyó contra la Skill, que no cambia de
     conducta. Sólo cambia su número."""
 
-    def test_la_version_es_la_4_5_1(self):
-        manifest = json.loads(read(".claude-plugin/plugin.json"))
-        self.assertEqual(manifest["version"], "4.5.1")
-        self.assertIn('version: "4.5.1"', SKILL)
-        self.assertIn("This is version 4.5.1 of the Datalum skill.", SKILL)
-
     def test_el_changelog_pone_la_4_5_1_encima_de_la_4_5_0(self):
         text = read("CHANGELOG.md")
         headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", text, re.M)
-        self.assertEqual(headings[:3], ["4.5.1", "4.5.0", "4.4.3"])
+        start = headings.index("4.5.1")
+        self.assertEqual(headings[start:start + 3], ["4.5.1", "4.5.0", "4.4.3"])
         section = flat(text.split("## [4.5.1]", 1)[1].split("\n## [4.5.0]", 1)[0])
         for word in ("v2.325.0", "v2.324.1", "`1347a153ddec`", "`900262679b96`", "`caef14de5b00`", "`ficha`",
                      "`document_id`", "`response_chars`", "`trust_tier`", "`6e743e8d638f`", "Sube el número de parche",
@@ -511,7 +591,6 @@ class LaVersion451(unittest.TestCase):
 
     def test_compatibilidad_dice_con_que_se_comprobo(self):
         text = read("COMPATIBILIDAD.md")
-        self.assertTrue(text.split("\n## ", 2)[1].startswith("Versión 4.5.1"))
         section = flat(text.split("## Versión 4.5.1", 1)[1].split("\n## Versión 4.5.0", 1)[0])
         for word in ("`1347a153ddec`", "v2.325.0", "`caef14de5b00`", "`879b18282b7b`", "`9dab7bea5c70`",
                      "`6e743e8d638f`", "`brain_manifest`", "`brain_import`", "Sin comprobar", "`68d957da68`",

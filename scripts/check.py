@@ -52,7 +52,9 @@ RESPONSE_NAMES = {
     "agent_not_selected",
     "allowed_tools",
     "aviso_del_modelo",
+    "file_hash",
     "fuera_de_la_respuesta",
+    "held_until_response",
     "leelo_antes_de_actuar",
     "next_call",
     "next_cursor",
@@ -64,6 +66,7 @@ RESPONSE_NAMES = {
     "sello_posterior",
     "sin_listar",
     "tool_not_in_state",
+    "unrecorded_runs",
     "user_request_quote_required",
     "version_token",
 }

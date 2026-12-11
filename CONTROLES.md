@@ -25,7 +25,7 @@ como hook. «Datalum» es lo que el servidor hace hoy, leído de su contrato en 
 | No se pasa a una versión nueva del agente sin pedirlo | Avisa y sigue con la elegida | Volver a elegir el agente con una versión nueva a la vista se lo pregunta la aplicación a la persona | Volver a elegir toma la última versión |
 | No se mezclan lecturas de dos versiones | Vuelve a abrir lo que necesita | Olvida lo leído cuando cambia la versión y lo dice | Sirve siempre la versión elegida |
 | Herramienta retirada para el agente | No la llama | Niega la llamada | Contesta que no existe |
-| Una lectura con continuación no está completa | Sigue los cursores | Avisa al modelo de cada lectura o listado parcial | Marca el corte y da la continuación |
+| Una lectura con continuación no está completa | Sigue los cursores | Avisa al modelo de cada lectura o listado parcial, con la continuación que pide Datalum: desde v2.326.0, el `offset` y la huella del archivo (`file_hash`) | Marca el corte y da la continuación. Desde v2.326.0 rechaza el tramo si el archivo cambió desde el primero |
 | Vista previa antes de aplicar | La pide y la muestra | Niega `confirm: true` sin una vista previa de esos mismos argumentos de los últimos 30 minutos | Sin `confirm` sólo previsualiza. No exige la vista previa |
 | Una escritura confirmada no se repite | Lee de nuevo en vez de reescribir | Niega la misma operación durante 30 minutos. La operación es del agente que la hizo: otro agente con los mismos argumentos hace la suya | No tiene clave de idempotencia en memoria |
 | Un resultado incierto se comprueba leyendo | Lee el mismo destino antes de repetir | Ver «Resultados de una escritura» | No define recuperación para memoria |
@@ -126,14 +126,18 @@ memoria con el nombre exacto que Datalum busca no comprueba nada.
 
 El cliente lee la memoria como la sirve Datalum: el archivo va dentro de un marco, con
 cada línea prefijada con «| »; por la ruta del cerebro llega anidado; y «no existe»
-llega como `agent_memory_not_found`.
+llega como `agent_memory_not_found`. Desde v2.326.0 `brain_read` corta también una
+memoria, y lo que dice del tramo (`offset`, `next_offset`, `truncado`) va al lado del
+detalle y no dentro: el cliente lo mira en los dos sitios. Un tramo no es la memoria
+entera, aunque sea el último o traiga el cuerpo que se intentó escribir. Si la memoria
+sigue, el cliente avisa al modelo con la continuación, como en un documento.
 
 | Lo que muestra esa lectura | Qué hace el cliente |
 |---|---|
 | La memoria viva trae el título y el cuerpo que se intentó escribir | La da por aplicada y no deja repetirla |
 | La memoria personal no existe, o sigue viva la misma memoria, con el mismo id, que había antes | La da por no aplicada y deja un reintento, uno solo |
 | Una memoria compartida no existe o sigue igual | La deja incierta: la propuesta puede estar esperando la aprobación de una persona |
-| Está cortada, falló, es de otro agente o de otro ámbito, o trae otro id con otro contenido | La deja incierta |
+| Está cortada o es un tramo, falló, es de otro agente o de otro ámbito, o trae otro id con otro contenido | La deja incierta |
 
 Mientras nadie haya leído el destino, el cliente no deja repetir una escritura incierta
 y pide leerlo primero. Si la lectura no la resolvió, repetirla lo decide la persona en el
