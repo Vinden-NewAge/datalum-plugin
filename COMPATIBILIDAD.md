@@ -4,6 +4,90 @@ Qué versión del plugin se comprobó contra qué, y cómo. «Comprobado» quier
 algo se ejecutó y dio ese resultado. Lo que sólo consta en la documentación de un
 producto se marca «Sin comprobar».
 
+## Versión 4.6.0
+
+Preparada el 10 de diciembre de 2026 para Datalum v2.326.0, que sale en la misma liberación.
+Producción y QA sirven v2.325.0 (commit `fd99f3c55c70`) según su `/health` de las 03:56 UTC
+del 11 de diciembre. Antes de v2.326.0 sale v2.325.1, la versión de producción previa al
+cotejo. Cambian la Skill, los controles del cliente y `compat/requisitos.json`: las huellas
+nuevas de `brain_read` y `use_agent` quedan leídas. Con la 4.5.1, v2.326.0 pide revisión
+por esas dos definiciones y el plugin no publica. La lista derivada del contrato no cambia.
+
+### v2.325.1 y v2.326.0
+
+Los contratos se armaron del código de cada versión con el método de la 4.5.1: v2.325.0 de
+su etiqueta, v2.325.1 del commit `3de5bd715a` de su liberación, y v2.326.0 del commit
+`dd6ce6cffd` de su tren fundido con ese commit de v2.325.1, que es como sale después. Ni
+v2.325.1 ni v2.326.0 tenían etiqueta. La fusión choca en un fichero que no arma
+`tools/list` y se resolvió con las dos partes. Las instrucciones no cambian y se tomaron de
+`compat/instrucciones/6e743e8d638f.txt`. Las huellas de las ocho definiciones calculadas
+así son las que declara la prueba del servidor que fija lo que el plugin revisa.
+
+| Versión | Commit | Contrato, herramientas | Instrucciones | Usadas que cambian | Con la 4.5.1 | Con la 4.6.0 |
+|---|---|---|---|---|---|---|
+| v2.325.0 | `fd99f3c55c70` | `afebf066d172`, 102 | `6e743e8d638f` | Ninguna | compatible | compatible |
+| v2.325.1 | Sin etiqueta al preparar esta versión | `5722727163a9`, 102 | `6e743e8d638f` | Ninguna | compatible | compatible |
+| v2.326.0 | Sin etiqueta al preparar esta versión | `a3fa72017ff5`, 102 | `6e743e8d638f` | `brain_read` y `use_agent` | revision | compatible |
+
+El tren sin v2.325.1 da el contrato `d1a4b31a20ee`: las mismas huellas en las ocho
+definiciones que revisa el plugin. No entra ni sale ninguna herramienta en ninguna de las
+tres versiones, y ningún nombre de argumento que el plugin manda ni ningún obligatorio
+cambia. Con la 4.6.0, la vuelta atrás de v2.326.0 a v2.325.1 o a v2.325.0 tampoco pide
+revisión ni cambia lo derivado.
+
+| Herramienta | v2.325.0 y v2.325.1 | v2.326.0 | ¿Contradice a la Skill? |
+|---|---|---|---|
+| `brain_read` | `499286c75f70` | `0ed91368a5e5`: una memoria se abre con `agents/{slug}/memoria/{id}`, con el id que da `brain_index`, o con su carpeta, y el id suelto no la abre. Argumento nuevo, `file_hash`: la huella del archivo que se empezó a leer. `offset` pide el tramo con ella, y si el archivo cambió desde el primer tramo la lectura lo dice y no sirve el tramo | Con la 4.5.1, no: `file_hash` es opcional y sin él la continuación se sirve como antes. La 4.6.0 pide mandarla cuando la respuesta la da y volver a leer desde el principio si el archivo cambió. La Skill no dice cómo se abre una memoria: lo dice el cerebro del agente |
+| `use_agent` | `3918e7d9f7b9` | `145b874cd3ac`: «Puede incluir `unrecorded_runs` (las 5 últimas y `total`). Estas ejecuciones aplicaron cambios que la memoria no recoge: antes de continuar, comprueba el estado y anótalo.» Acorta cinco frases sin cambiar lo que pide. El esquema no cambia | Con la 4.5.1, podía leerse como una orden de escribir en la memoria sin la de la persona. La 4.6.0 pide comprobar el estado, decírselo a la persona y guardarlo como diga el cerebro cuando la persona esté de acuerdo |
+| `brain_index`, `forget`, `list_agents`, `list_memories`, `release_agent`, `remember` | Las de la 4.5.1 | Igual | No |
+
+| Qué más cambió | Cómo | ¿Pide cambiar la Skill o `compat/requisitos.json`? |
+|---|---|---|
+| Las reglas de control | En v2.326.0 corren en toda conversación que elige un agente, con cualquier versión: las lecturas que pide el ciclo, el aviso de paso y la decisión de memoria al cerrar. `agent.orchestrationMode` de `use_agent` dice siempre `governed` | No. La Skill ya sigue `allowed_tools`, `tool_not_in_state` y `next_call` en cualquier conversación |
+| El aviso de paso | Clave nueva, `held_until_response`: cada escritura de `allowed_tools` que retiene un paso que espera a la persona, con las esperas que cruza (`step` y `label`). `allowed_tools` no cambia | Sí, la Skill. La 4.6.0 la nombra: esas escrituras no corren hasta que la persona responde a cada espera |
+| Soltar el agente con cambios sin memoria | El rechazo que pide cerrar el trabajo abierto sale sin `next_call` y nombra dos salidas: guardar en la memoria, con la orden de la persona, o cerrar sin guardar con el motivo en `memory.reason` | Sí, la Skill. La 4.5.1 decía hacer la llamada propuesta, y no hay ninguna. La 4.6.0 pide preguntarle a la persona y cerrar con su respuesta |
+| `use_agent` | `unrecorded_runs` con `notice`, `total` y las cinco más recientes. Si no caben, `fuera_de_la_respuesta` lo dice con `ejecuciones_sin_listar` | Sí, la Skill, como dice la tabla de arriba. Los controles no lo leen |
+| `brain_read` sobre una memoria | Corta en `max_bytes` como un documento. Lo que dice del tramo (`offset`, `next_offset`, `truncado`, `file_hash`) va al lado del detalle, no dentro de `memory`. Abre la memoria sólo en la rama que nombra su ruta | Sí, los controles. La 4.5.1 buscaba el corte dentro del detalle: el primer tramo de la memoria de antes daba por no aplicada una escritura incierta, y el último tramo con el cuerpo escrito la daba por aplicada. La 4.6.0 mira los dos sitios y deja incierta la escritura con un tramo |
+| `complete_run` | `b0e3b4536950` pasa a `c6c8b347d131`. `none` pide el motivo en `memory.reason` cuando la ejecución aplicó cambios que la memoria no recoge | No. La Skill no lo nombra y el plugin no revisa su definición |
+| Una escritura que nombra un workflow del agente | Sólo corre dentro de un paso. Fuera, `tool_not_in_state` con un `next_call` a `run_workflow` | No. La Skill ya pide hacer la llamada que propone el rechazo |
+| `cancel_run`, `edit_agent_profile`, `list_organization_agents`, `propose_agent`, `run_workflow` | Dejan de hablar de las reglas de control como algo que se enciende. `edit_agent_profile` y `propose_agent` aceptan el modo y lo ignoran | No. La Skill no las nombra |
+| `read_library_document` | Argumento nuevo, `file_hash`, como en `brain_read` | No. La Skill no lo nombra |
+| `propose_dataset`, `propose_materialized_view` y `propose_metric`, en v2.325.1 | `1f2dea6269d1`, `02358894d697` y `e280f6cf4f78` pasan a `2cbbc7901b7e`, `6390cde55a9f` y `530cc82a6980`: dicen cómo se escribe la ventana de fechas en la consulta. v2.326.0 las sirve igual | No. La Skill no las nombra y el plugin no revisa sus definiciones: el cambio sale `compatible` |
+| Las instrucciones del servidor | No cambian: `6e743e8d638f` | No |
+
+`compat/requisitos.json` suma a `definiciones_revisadas` la huella `0ed91368a5e5` de
+`brain_read` y la `145b874cd3ac` de `use_agent`, y conserva las de v2.325.0, para que el
+plugin sirva con las tres versiones mientras producción pasa de una a otra. `file_hash` no
+entra en `usa` de `brain_read`: v2.325.1 no lo acepta, y la Skill lo manda sólo cuando la
+respuesta lo da.
+
+### Qué se ejecutó
+
+El 10 y el 11 de diciembre, sobre `main` en la 4.5.1 más una línea del registro (`6faf82e`):
+
+| Qué | Resultado |
+|---|---|
+| `/health` de producción y de QA, 03:56 UTC del 11 de diciembre | Los dos sirven `fd99f3c55c70`, v2.325.0 |
+| Las huellas de las 102 definiciones, calculadas como `tool_hash` sobre lo que arma el código de v2.325.0, de v2.325.1, del tren de v2.326.0 y del tren fundido con v2.325.1, para una conexión con sesión | v2.325.1 cambia tres: `propose_dataset`, `propose_materialized_view` y `propose_metric`. El tren cambia nueve, entre ellas `brain_read` y `use_agent`. Las ocho que revisa el plugin coinciden con las que declara la prueba del servidor, que pasa 6 de 6 sobre el tren y sobre la fusión |
+| `compare` de `scripts/compatlib/contract.py` con los requisitos de la 4.5.1 | v2.325.1 sale `compatible`; v2.326.0, `revision` por las definiciones de `brain_read` y `use_agent` |
+| El mismo cotejo con los requisitos de la 4.6.0 | v2.325.1, v2.326.0 y las vueltas de v2.326.0 a v2.325.1 y a v2.325.0 salen `compatible`. `client/contract-facts.json` no cambia con ninguna |
+| Evaluaciones con modelo (`claude plugin eval`) | No corrieron: el CLI de la máquina no tenía sesión |
+| `python3 scripts/check.py` | Pasa (102 herramientas) |
+| `python3 -m unittest discover -s tests -t .` | 247 pruebas, todas pasan: 7 nuevas de la 4.6.0, y una de la 4.5.1 que fijaba su número sale |
+| `node --test tests/client/*.test.js` | 180 pruebas, todas pasan: 6 nuevas de las lecturas por tramos |
+| `python3 scripts/package.py` | `dist/datalum-skill.zip`, cuatro archivos |
+
+| Qué | Dónde se prueba |
+|---|---|
+| La versión es la 4.6.0, el CHANGELOG la pone primero, las huellas de v2.326.0 de `brain_read` y `use_agent` están leídas sin quitar las de v2.325.0 y la Skill dice lo nuevo | `LaVersion460` en `tests/docs/test_documentos.py` |
+| Un tramo de una memoria no resuelve una escritura incierta, y la continuación de un documento lleva su `file_hash` | `tests/client/lecturas-por-tramos.test.js` |
+
+Sin comprobar: el catálogo que sirven v2.325.1 y v2.326.0 desplegados, porque al preparar
+esta versión no estaban en QA ni en producción; los contratos salen del código y sus
+commits no son los de las etiquetas. Los contratos no se guardan en `compat/contratos/`.
+Las evaluaciones con modelo no se corrieron, y la Skill cambia de conducta en cuatro
+puntos: lo miden sólo las pruebas documentales.
+
 ## Versión 4.5.1
 
 Preparada el 9 de diciembre de 2026 para Datalum v2.325.0, que sale en la misma liberación.

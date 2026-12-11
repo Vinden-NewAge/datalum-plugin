@@ -4,6 +4,79 @@ Cada versión del plugin de Datalum dice qué cambia para quien usa la Skill, co
 versión del servidor se comprobó y qué hay que hacer para recibirla. La más reciente va
 primero.
 
+## [4.6.0] - 2026-12-10
+
+Frente a la 4.5.1 cambian la Skill y los controles del cliente. Pone el plugin al día con
+Datalum v2.326.0, que sale en la misma liberación, y sigue sirviendo con v2.325.0, la que
+producción tiene hoy, y con v2.325.1, que sale antes. En v2.326.0 toda conversación que
+elige un agente corre con las reglas de control, y llegan claves nuevas que la Skill tiene
+que conocer. Las definiciones de `brain_read` y `use_agent` cambian y se leyeron contra la
+Skill. Sube el número menor.
+
+### Cambiado
+
+- Lo que la memoria no recoge. `use_agent` puede traer `unrecorded_runs`: trabajo anterior
+  de la persona con ese agente que aplicó cambios que la memoria no recoge. La descripción
+  pide comprobar el estado y anotarlo. La Skill pide comprobar el estado que dejó ese
+  trabajo, decírselo a la persona y guardarlo en la memoria como diga el cerebro del agente
+  cuando la persona esté de acuerdo, porque toda escritura lleva su orden.
+- Soltar el agente con cambios sin memoria. Si el trabajo abierto aplicó cambios que la
+  memoria no recoge, Datalum ya no propone la llamada que lo cierra y nombra dos salidas:
+  guardarlos en la memoria o cerrar sin guardar diciendo por qué. La 4.5.1 sólo decía hacer
+  la llamada propuesta. Ahora la Skill pide preguntarle a la persona cuál de las dos y
+  cerrar con su respuesta.
+- La huella del archivo al leer por tramos. La continuación de una lectura de `brain_read`
+  se pide con el `offset` y la `file_hash` que da la respuesta. Si el archivo cambió desde
+  el primer tramo, Datalum lo dice y no sirve el tramo: la Skill pide leerlo otra vez desde
+  el principio y descartar lo leído. Con un servidor anterior la respuesta no trae
+  `file_hash` y la continuación es la de siempre.
+- Las escrituras que retiene una espera. El aviso de paso de un workflow nombra en
+  `held_until_response` las escrituras de `allowed_tools` que retiene un paso que espera a
+  la persona, cada una con las esperas que cruza. La Skill dice que siguen en la lista pero
+  que ninguna corre hasta que la persona responda a cada espera que nombra.
+- Los controles leen el tramo de una memoria. Desde v2.326.0 `brain_read` corta también una
+  memoria, y lo que dice del tramo (`offset`, `next_offset`, `truncado`) va al lado del
+  detalle y no dentro de él. La 4.5.1 lo buscaba sólo dentro: con el servidor nuevo, el
+  primer tramo de la memoria de antes daba por no aplicada una escritura incierta, y el
+  último tramo con el cuerpo escrito la daba por aplicada. Ahora un tramo deja la escritura
+  incierta, como cualquier lectura cortada.
+- El aviso de una lectura cortada y el estado que se recupera tras una compactación nombran
+  la `file_hash` de la continuación cuando la respuesta la trae.
+
+### Servidor
+
+- Producción y QA servían v2.325.0, commit `fd99f3c55c70`, a las 03:56 UTC del 11 de
+  diciembre según su `/health`. v2.325.1 sale antes que v2.326.0 y cambia tres
+  definiciones que el plugin no revisa: `propose_dataset`, `propose_materialized_view` y
+  `propose_metric`, que dicen cómo se escribe la ventana de fechas en la consulta.
+- De las ocho que el plugin revisa, v2.326.0 cambia dos. `brain_read` pasa de
+  `499286c75f70` a `0ed91368a5e5`: una memoria se abre con `agents/{slug}/memoria/{id}`, el
+  id suelto no la abre, y acepta `file_hash`. `use_agent` pasa de `3918e7d9f7b9` a
+  `145b874cd3ac`: anuncia `unrecorded_runs` y acorta cinco frases sin cambiar lo que pide.
+  Las dos huellas nuevas quedan leídas en `compat/requisitos.json` junto a las de v2.325.0.
+  Sin ellas, v2.326.0 pide revisión y el plugin no publica. `file_hash` no entra en lo que
+  el plugin usa, porque v2.325.1 no lo acepta.
+- v2.326.0 cambia también `cancel_run`, `complete_run`, `edit_agent_profile`,
+  `list_organization_agents`, `propose_agent`, `read_library_document` y `run_workflow`. La
+  Skill no nombra ninguna. `complete_run` con `none` pide en `memory.reason` el motivo para
+  no guardar nada cuando la ejecución aplicó cambios, y una escritura que un workflow del
+  agente nombra en un paso sólo corre dentro de ese paso: fuera, Datalum contesta
+  `tool_not_in_state` con el `next_call` que arranca el workflow, y la Skill ya pide seguir
+  esa llamada.
+- Ningún nombre de argumento ni obligatorio que el plugin manda cambia, no entra ni sale
+  ninguna herramienta y las instrucciones del servidor siguen en `6e743e8d638f`.
+  `client/contract-facts.json` no cambia.
+- Con esta versión, v2.325.1, v2.326.0 y las dos vueltas atrás salen `compatible`. El
+  detalle está en `COMPATIBILIDAD.md`.
+
+### Para recibirla
+
+Lo de siempre, según la aplicación: `ACTUALIZAR.md`. Los controles corren en Claude Code y
+en Codex; en el chat de Claude y en ChatGPT cambia sólo la Skill. Una conversación abierta
+sigue con la Skill que cargó hasta que se recarga. Con v2.325.0 y v2.325.1 la 4.5.1 sigue
+valiendo. La 4.6.0 hace falta para que la comprobación de cada despliegue cierre v2.326.0
+sin pedir revisión.
+
 ## [4.5.1] - 2026-12-09
 
 Frente a la 4.5.0 la Skill no cambia de conducta: sólo cambia su número. Pone el plugin al
