@@ -560,7 +560,8 @@ class LaVersion460(unittest.TestCase):
     def test_controles_dice_el_tramo_de_una_memoria_y_la_huella(self):
         text = flat(read("CONTROLES.md"))
         for phrase in ("va al lado del detalle y no dentro", "Un tramo no es la memoria entera",
-                       "Está cortada o es un tramo", "la huella del archivo (`file_hash`)"):
+                       "Está cortada o es un tramo", "la huella del archivo (`file_hash`)",
+                       "Si la memoria\nsigue, el cliente avisa al modelo con la continuación"):
             self.assertIn(flat(phrase), text)
 
     def test_el_codigo_publico_no_nombra_el_interior_del_servidor(self):

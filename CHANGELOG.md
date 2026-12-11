@@ -39,7 +39,8 @@ Skill. Sube el número menor.
   detalle y no dentro de él. La 4.5.1 lo buscaba sólo dentro: con el servidor nuevo, el
   primer tramo de la memoria de antes daba por no aplicada una escritura incierta, y el
   último tramo con el cuerpo escrito la daba por aplicada. Ahora un tramo deja la escritura
-  incierta, como cualquier lectura cortada.
+  incierta, como cualquier lectura cortada, y el cliente avisa de que la memoria no está
+  completa con la continuación que pide Datalum, como hace con un documento.
 - El aviso de una lectura cortada y el estado que se recupera tras una compactación nombran
   la `file_hash` de la continuación cuando la respuesta la trae.
 

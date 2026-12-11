@@ -129,7 +129,8 @@ cada línea prefijada con «| »; por la ruta del cerebro llega anidado; y «no 
 llega como `agent_memory_not_found`. Desde v2.326.0 `brain_read` corta también una
 memoria, y lo que dice del tramo (`offset`, `next_offset`, `truncado`) va al lado del
 detalle y no dentro: el cliente lo mira en los dos sitios. Un tramo no es la memoria
-entera, aunque sea el último o traiga el cuerpo que se intentó escribir.
+entera, aunque sea el último o traiga el cuerpo que se intentó escribir. Si la memoria
+sigue, el cliente avisa al modelo con la continuación, como en un documento.
 
 | Lo que muestra esa lectura | Qué hace el cliente |
 |---|---|

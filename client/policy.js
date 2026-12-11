@@ -1024,19 +1024,25 @@ function postToolUse(state, tool, input, response, ctx, facts) {
     }
   }
 
-  if (tool === 'brain_read' && input.concept_id && !memoryBranch(input.concept_id)) {
+  if (tool === 'brain_read' && input.concept_id) {
     const partial = body.next_offset !== undefined && body.next_offset !== null;
     // Desde Datalum v2.326.0 el tramo siguiente se pide también con la huella del archivo:
     // si cambió desde el primer tramo, Datalum lo dice en vez de servir otro archivo.
     const hash = partial && typeof body.file_hash === 'string' && body.file_hash ? body.file_hash : null;
-    state.reads[input.concept_id] = Object.assign(
+    const read = Object.assign(
       { complete: !partial, next_offset: partial ? body.next_offset : null },
       hash ? { file_hash: hash } : {}
     );
-    trim(state.reads);
+    // Leer una memoria no cuenta como leer un documento del cerebro. Desde Datalum v2.326.0
+    // `brain_read` también la corta, con el tramo junto al detalle, y un tramo suyo tampoco
+    // está completo: recibe el mismo aviso.
+    if (!memoryBranch(input.concept_id)) {
+      state.reads[input.concept_id] = read;
+      trim(state.reads);
+    }
     if (partial) {
       notes.push(
-        `\`${input.concept_id}\` is not complete yet: continue with ${continuation(state.reads[input.concept_id], 'and')} before ` +
+        `\`${input.concept_id}\` is not complete yet: continue with ${continuation(read, 'and')} before ` +
           'relying on it or telling the person you read it.'
       );
     }

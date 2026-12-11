@@ -2,8 +2,8 @@
 // Las lecturas por tramos de Datalum v2.326.0. `brain_read` corta también una memoria, y lo
 // que dice del tramo (`offset`, `next_offset`, `truncado`, `file_hash`) va junto al detalle,
 // no dentro de él. Una lectura por tramos no comprueba una escritura incierta, igual que una
-// lectura cortada de antes. La continuación de un documento se pide con la huella del
-// archivo, y el cliente la repite al avisar del corte y al recuperar el hilo.
+// lectura cortada de antes. La continuación se pide con la huella del archivo, y el cliente
+// la repite al avisar del corte, también el de una memoria, y al recuperar el hilo.
 // Datos inventados con la forma de las respuestas de Datalum.
 
 const test = require('node:test');
@@ -98,6 +98,19 @@ test('un corte dentro del detalle sigue dejándola incierta, como en la 4.5.1', 
   policy.postToolUse(state, 'brain_read', { concept_id: RUTA }, { concept_id: RUTA, memory: cortada }, { now: T0 + 5000 });
   assert.ok(Object.values(state.ops).some((r) => r.status === 'uncertain'), 'sigue incierta');
   assert.equal(repetir(state).decision, 'ask');
+});
+
+test('el tramo de una memoria avisa de que no está completa, sin contarla como documento leído', () => {
+  const state = sealed();
+  const first = policy.postToolUse(state, 'brain_read', { concept_id: RUTA, max_bytes: 8192 }, leida('mem-1', ANTES, PRIMER_TRAMO), { now: T0 + 2000 });
+  assert.match(first.context, new RegExp(`${RUTA}\` is not complete yet: continue with offset 8192 and file_hash "${HUELLA}"`));
+  assert.deepEqual(state.reads, {});
+
+  const rest = policy.postToolUse(state, 'brain_read', { concept_id: RUTA, offset: 8192, file_hash: HUELLA }, leida('mem-1', ANTES, ULTIMO_TRAMO), { now: T0 + 3000 });
+  assert.equal(rest.context, null);
+  const entera = policy.postToolUse(state, 'brain_read', { concept_id: RUTA }, leida('mem-1', ANTES, COMPLETA), { now: T0 + 4000 });
+  assert.equal(entera.context, null);
+  assert.deepEqual(state.reads, {});
 });
 
 test('con un servidor anterior, sin tramo al lado, la lectura resuelve como antes', () => {
