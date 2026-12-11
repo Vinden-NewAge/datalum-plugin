@@ -92,6 +92,14 @@ test('la memoria leída entera, con el tramo al lado, resuelve la escritura', ()
   assert.equal(repetir(noAplicada).decision, 'pass', 'sigue la de antes: un reintento');
 });
 
+test('un corte dentro del detalle sigue dejándola incierta, como en la 4.5.1', () => {
+  const state = inciertaSobreLaDeAntes();
+  const cortada = Object.assign(detail('mem-2', AVANCE.body_md), { truncado: true, next_offset: 8192 });
+  policy.postToolUse(state, 'brain_read', { concept_id: RUTA }, { concept_id: RUTA, memory: cortada }, { now: T0 + 5000 });
+  assert.ok(Object.values(state.ops).some((r) => r.status === 'uncertain'), 'sigue incierta');
+  assert.equal(repetir(state).decision, 'ask');
+});
+
 test('con un servidor anterior, sin tramo al lado, la lectura resuelve como antes', () => {
   const state = inciertaSobreLaDeAntes();
   policy.postToolUse(state, 'brain_read', { concept_id: RUTA }, { concept_id: RUTA, memory: detail('mem-2', AVANCE.body_md) }, { now: T0 + 5000 });
