@@ -884,6 +884,20 @@ function resolveFromRead(state, tool, input, outcome, now) {
   }
 }
 
+// ¿Trae la respuesta sólo una parte del archivo? Lo cortado, lo que sigue y un tramo que
+// no empieza al principio son partes. Desde Datalum v2.326.0 `brain_read` corta también
+// una memoria, y lo que dice del tramo (`offset`, `next_offset`, `truncado`) va junto al
+// detalle y no dentro de él: se mira en los dos sitios.
+function inParts(value) {
+  const v = value || {};
+  return (
+    v.truncado === true || v.truncated === true ||
+    (v.next_offset !== undefined && v.next_offset !== null) ||
+    (v.next_cursor !== undefined && v.next_cursor !== null) ||
+    (typeof v.offset === 'number' && v.offset > 0)
+  );
+}
+
 function judge(rec, outcome, body, scope) {
   // Una memoria compartida no existe hasta que una persona aprueba la propuesta: que no
   // esté, o que siga la de antes, no prueba que la propuesta no se presentó.
@@ -891,11 +905,7 @@ function judge(rec, outcome, body, scope) {
   if (outcome.notFound) return canBeAbsent ? 'absent' : 'uncertain';
   if (!outcome.ok) return 'uncertain';
   if (body.mode && body.mode !== 'detail') return 'uncertain'; // un índice no prueba nada
-  const truncated =
-    body.truncado === true || body.truncated === true ||
-    (body.next_offset !== undefined && body.next_offset !== null) ||
-    (body.next_cursor !== undefined && body.next_cursor !== null);
-  if (truncated) return 'uncertain';
+  if (inParts(body) || inParts(outcome.data)) return 'uncertain';
   const text = body.block !== undefined ? memoryFile(body.block) : body.body;
   if (text === undefined) return 'uncertain';
   const state = String(body.state || (body.frontmatter && body.frontmatter.state) || '').toLowerCase();
@@ -1016,11 +1026,18 @@ function postToolUse(state, tool, input, response, ctx, facts) {
 
   if (tool === 'brain_read' && input.concept_id && !memoryBranch(input.concept_id)) {
     const partial = body.next_offset !== undefined && body.next_offset !== null;
-    state.reads[input.concept_id] = { complete: !partial, next_offset: partial ? body.next_offset : null };
+    // Desde Datalum v2.326.0 el tramo siguiente se pide también con la huella del archivo:
+    // si cambió desde el primer tramo, Datalum lo dice en vez de servir otro archivo.
+    const hash = partial && typeof body.file_hash === 'string' && body.file_hash ? body.file_hash : null;
+    state.reads[input.concept_id] = Object.assign(
+      { complete: !partial, next_offset: partial ? body.next_offset : null },
+      hash ? { file_hash: hash } : {}
+    );
     trim(state.reads);
     if (partial) {
       notes.push(
-        `\`${input.concept_id}\` is not complete yet: continue with offset ${body.next_offset} before relying on it or telling the person you read it.`
+        `\`${input.concept_id}\` is not complete yet: continue with ${continuation(state.reads[input.concept_id], 'and')} before ` +
+          'relying on it or telling the person you read it.'
       );
     }
   }
@@ -1210,6 +1227,13 @@ function applyError(state, tool, input, error, ctx, facts) {
   return { context: readNote };
 }
 
+// La continuación de una lectura cortada, como la pide Datalum: el `offset` y, si la
+// respuesta la dio, la huella del archivo.
+function continuation(read, joiner) {
+  const offset = `offset ${read.next_offset}`;
+  return read.file_hash ? `${offset} ${joiner} file_hash "${read.file_hash}"` : offset;
+}
+
 // ── Recuperar el hilo tras una compactación o al reanudar ───────────────────────
 function resumeContext(state) {
   if (!state.seal) return null;
@@ -1237,7 +1261,7 @@ function resumeContext(state) {
     lines.push(`- Brain documents read in full before the context was reduced: ${complete.join(', ')}. A summary does not replace them: open again the ones this task needs.`);
   }
   if (partial.length) {
-    lines.push(`- Left half-read: ${partial.map((id) => `${id} (continue at offset ${state.reads[id].next_offset})`).join(', ')}.`);
+    lines.push(`- Left half-read: ${partial.map((id) => `${id} (continue at ${continuation(state.reads[id], 'with')})`).join(', ')}.`);
   }
   const agent = currentAgent(state);
   const mine = Object.values(state.ops).filter((rec) => rec.agent === agent);
