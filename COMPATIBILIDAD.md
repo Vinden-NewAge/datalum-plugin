@@ -16,7 +16,7 @@ por esas dos definiciones y el plugin no publica. La lista derivada del contrato
 ### v2.325.1 y v2.326.0
 
 Los contratos se armaron del código de cada versión con el método de la 4.5.1: v2.325.0 de
-su etiqueta, v2.325.1 del commit `3de5bd715a` de su liberación, y v2.326.0 del commit
+su etiqueta, v2.325.1 del commit `3de5bd715a` de su liberación (la etiqueta v2.325.1, `80b48cbd40d5`, publicada el 11-dic, arma el mismo contrato `5722727163a9`, y la punta `07944c6e32` del tren de v2.326.0, con los arreglos de su revisión, arma el mismo `a3fa72017ff5`: medido el 11-dic con `summarize` sobre `buildToolsList` de cada commit), y v2.326.0 del commit
 `dd6ce6cffd` de su tren fundido con ese commit de v2.325.1, que es como sale después. Ni
 v2.325.1 ni v2.326.0 tenían etiqueta. La fusión choca en un fichero que no arma
 `tools/list` y se resolvió con las dos partes. Las instrucciones no cambian y se tomaron de
@@ -26,7 +26,7 @@ así son las que declara la prueba del servidor que fija lo que el plugin revisa
 | Versión | Commit | Contrato, herramientas | Instrucciones | Usadas que cambian | Con la 4.5.1 | Con la 4.6.0 |
 |---|---|---|---|---|---|---|
 | v2.325.0 | `fd99f3c55c70` | `afebf066d172`, 102 | `6e743e8d638f` | Ninguna | compatible | compatible |
-| v2.325.1 | Sin etiqueta al preparar esta versión | `5722727163a9`, 102 | `6e743e8d638f` | Ninguna | compatible | compatible |
+| v2.325.1 | `80b48cbd40d5` | `5722727163a9`, 102 | `6e743e8d638f` | Ninguna | compatible | compatible |
 | v2.326.0 | Sin etiqueta al preparar esta versión | `a3fa72017ff5`, 102 | `6e743e8d638f` | `brain_read` y `use_agent` | revision | compatible |
 
 El tren sin v2.325.1 da el contrato `d1a4b31a20ee`: las mismas huellas en las ocho
